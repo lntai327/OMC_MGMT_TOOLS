@@ -60,8 +60,8 @@ CREATE TABLE jobs (
     result_meta JSONB, -- Detailed execution metadata (successful rows, error counts, etc.)
     error_message TEXT, -- Error log if the task fails
     timeout_at TIMESTAMP WITH TIME ZONE, -- Task expiration timeout timestamp
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    create_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    update_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 -- Optimized indexes for worker polling and user status lookups
@@ -127,11 +127,11 @@ CREATE INDEX idx_jobs_user_id ON jobs(user_id);
 * **Concurrency Safety:** Workers must safely compete for pending tasks using PostgreSQL row-level locking (`FOR UPDATE SKIP LOCKED`) to prevent race conditions or duplicate execution:
 ```sql
 UPDATE jobs 
-SET status = 'processing', updated_at = NOW() 
+SET status = 'processing', update_at = NOW() 
 WHERE id = (
     SELECT id FROM jobs 
     WHERE status = 'pending' 
-    ORDER BY created_at ASC 
+    ORDER BY create_at ASC 
     FOR UPDATE SKIP LOCKED 
     LIMIT 1
 ) 
@@ -148,7 +148,7 @@ RETURNING *;
 * **Timeout Handling:** When a worker picks up a task, initialize `timeout_at` (e.g., `NOW() + INTERVAL '15 minutes'`). A background heartbeat/cron monitor should catch stalled jobs:
 ```sql
 UPDATE jobs 
-SET status = 'failed', error_message = 'Task timeout exceeded', updated_at = NOW()
+SET status = 'failed', error_message = 'Task timeout exceeded', update_at = NOW()
 WHERE status = 'processing' AND timeout_at < NOW();
 
 ```
@@ -378,7 +378,7 @@ TPNV_RPT_TOOLS/
 ### Phase 2: Database Layer & Abstraction (PostgreSQL + MSSQL Compatibility)
 - [ ] Setup Async SQLAlchemy 2.0 engine and session factory (`asyncpg` for PostgreSQL, abstract dialect layer compatible with MSSQL).
 - [ ] Define SQLAlchemy Models:
-  - **`User`**: `id`, `username`, `hashed_password`, `role` (`admin`, `operator`, `viewer`), `is_active`, `created_at`.
+  - **`User`**: `id`, `username`, `hashed_password`, `role` (`admin`, `operator`, `viewer`), `is_active`, `create_at`.
   - **`Job`**:
     - `id`: UUID (Primary Key, default `gen_random_uuid()`).
     - `user_id`: BIGINT / UUID.
@@ -390,7 +390,7 @@ TPNV_RPT_TOOLS/
     - `result_meta`: JSON / JSONB.
     - `error_message`: Text.
     - `timeout_at`: TIMESTAMP WITH TIME ZONE.
-    - `created_at`, `updated_at`: TIMESTAMP WITH TIME ZONE.
+    - `create_at`, `update_at`: TIMESTAMP WITH TIME ZONE.
     - Indexes on `(status, type)` and `(user_id)`.
   - **`MegawanMetronet`**: All 22 attributes (`ma_tb`, `ma_lt_ma_tb_sub`, `ten_th_bao`, `dia_chi`, `diem_cuoi`, `ip_src`, `ip_des`, `svlan_cvlan`, `cap_adsl`, `cap_odf`, `ghi_chu`, `ip`, `ten_he_thong`, `port_switch`, `upe`, `loai_hinh_tb`, `trang_thai`, `toc_do`, `don_vi`, `loai_kenh`, `last_update`).
 - [ ] Setup Alembic migrations to generate and manage table schemas.
@@ -414,11 +414,11 @@ TPNV_RPT_TOOLS/
   - Worker concurrency safety via PostgreSQL row-level locking:
     ```sql
     UPDATE jobs
-    SET status = 'processing', updated_at = NOW(), timeout_at = NOW() + INTERVAL '15 minutes'
+    SET status = 'processing', update_at = NOW(), timeout_at = NOW() + INTERVAL '15 minutes'
     WHERE id = (
         SELECT id FROM jobs
         WHERE status = 'pending'
-        ORDER BY created_at ASC
+        ORDER BY create_at ASC
         FOR UPDATE SKIP LOCKED
         LIMIT 1
     )
@@ -690,9 +690,9 @@ Hệ thống đã được thiết kế với kiến trúc hiện đại, có s�
 - **Cơ chế trong code** ([megawan_metronet_service.py](file:///c:/_a_volumn/vnpt/a_vnpt_project/OMC_MGMT_TOOLS_WEB/backend/app/services/megawan_metronet_service.py#L62-L71)):
   ```python
   if (
-      data.expected_last_update
+      data.expect_last_update
       and record.last_update
-      and record.last_update != data.expected_last_update
+      and record.last_update != data.expect_last_update
   ):
       raise HTTPException(
           status_code=status.HTTP_409_CONFLICT,
@@ -775,9 +775,9 @@ Dữ liệu lưu trong DB và dữ liệu trao đổi qua API **rất hiếm khi
 | :--- | :--- | :--- |
 | **Phục vụ cho ai?** | Database (PostgreSQL / MSSQL) | Client / Frontend (React) & Swagger Docs |
 | **Số lượng class** | Chỉ **1 class** duy nhất đại diện cho 1 bảng `megawan_metronet`. | **Nhiều class** cho từng ngữ cảnh nghiệp vụ khác nhau: |
-| | | - `MegawanCreate`: Khi tạo mới (không có trường `id`, không cần `expected_updated_at`). |
-| | | - `MegawanUpdate`: Khi sửa (có trường `expected_updated_at` để chống xung đột ghi đè). |
-| | | - `MegawanResponse`: Khi trả về cho Frontend (có đủ `id`, `created_at`, `updated_at`). |
+| | | - `MegawanCreate`: Khi tạo mới (không có trường `id`, không cần `expect_update_at`). |
+| | | - `MegawanUpdate`: Khi sửa (có trường `expect_update_at` để chống xung đột ghi đè). |
+| | | - `MegawanResponse`: Khi trả về cho Frontend (có đủ `id`, `create_at`, `update_at`). |
 | | | - `MegawanFilterParams`: Dùng cho các tham số tìm kiếm/lọc trên URL. |
 | | | - `MegawanFieldOptions`: Danh sách gợi ý dropdown riêng biệt. |
 | **Bảo mật & Ẩn dữ liệu** | Giữ toàn bộ dữ liệu thực trong bảng (kể cả mật khẩu, hash,... nếu có). | Quyết định trường nào được phép lộ ra ngoài, trường nào bị ẩn. |

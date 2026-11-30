@@ -60,7 +60,7 @@ async def _run_export(job_id_str: str, filter_dict: dict, file_key: str):
         publish_progress_event(job_id_str, 10, "processing")
 
     try:
-        # 1. Lấy cấu hình phân hệ từ MODULE_REGISTRY
+        # 1. Get config from MODULE_REGISTRY
         module_cfg = get_module_config(file_key)
         repo = module_cfg["repo"]
         filter_schema_cls = module_cfg["filter_schema"]
@@ -70,7 +70,7 @@ async def _run_export(job_id_str: str, filter_dict: dict, file_key: str):
 
         filters = filter_schema_cls(**filter_dict)
 
-        # 2. Fetch data từ repository
+        # 2. Fetch data from repository
         async with get_worker_session() as session:
             records_orm = await repo.get_all_by_filters_stream(session, filters)
             records = [r.to_dict() for r in records_orm]

@@ -3,15 +3,13 @@ import uuid
 from typing import Optional, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
-from app.core.config import settings
-from app.models.job import Job, JobType, JobStatus
-from app.models.user import User
+from app.models.user import UserMd
 from app.repositories.job_repo import job_repo
 from app.schemas.job import JobCreateResponse, JobStatusResponse
 from app.workers.tasks.import_tasks import process_import
 from app.workers.tasks.export_tasks import process_export
 from app.core.timezone import isoformat_vietnam
-
+from app.constant.type import JobType, JobStatus
 
 class JobService:
     async def create_import_job(
@@ -69,7 +67,7 @@ class JobService:
         self,
         session: AsyncSession,
         job_id: str,
-        current_user: Optional[User] = None,
+        current_user: Optional[UserMd] = None,
         base_download_url: str = "/api/v1/downloads",
     ) -> JobStatusResponse:
         try:
@@ -102,8 +100,8 @@ class JobService:
             download_url=download_url,
             result_meta=job.result_meta,
             error_message=job.error_message,
-            created_at=isoformat_vietnam(job.created_at) if job.created_at else None,
-            updated_at=isoformat_vietnam(job.updated_at) if job.updated_at else None,
+            create_at=isoformat_vietnam(job.create_at) if job.create_at else None,
+            update_at=isoformat_vietnam(job.update_at) if job.update_at else None,
         )
 
 

@@ -90,8 +90,7 @@ class ExcelStreamer:
 
         if start_row_idx is None:
             err_msg = (
-                f"Không tìm thấy dòng tiêu đề trong {header_row_range} dòng đầu "
-                f"(tìm theo '{start_cell_val}' hoặc các cột bắt buộc)."
+                f"Not found start cell in header row range {header_row_range} "
             )
             logger.error(err_msg)
             raise RuntimeError(err_msg)
@@ -280,6 +279,9 @@ class ExcelStreamer:
                 value = item.get(key, "") if key != SC.K_ACTION else ""
                 cell = ws.cell(row=row_idx, column=col_idx, value=value)
                 cell.border = T.EX_FORMAT_THIN_BORDER
+
+                if key == SC.K_LAST_UPDATE:
+                    cell.number_format = T.EX_NUMBER_FORMAT_TEXT
 
         # Thêm DataValidation dropdown cho cột SC.K_ACTION (DELETE / INSERT)
         action_col_idx = MEGAWAN_EXPORT_HEADERS.index(SC.K_ACTION) + 1

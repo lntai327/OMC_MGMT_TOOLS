@@ -13,8 +13,8 @@ interface LoginPageProps {
 export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, loading, error }) => {
   let df_user = "";
   let df_pw = "";
-  df_user = "dev" /*dev only*/
-  df_pw = "" /*dev only*/
+  // df_user = "dev" /*dev only*/
+  // df_pw = "" /*dev only*/
 
   const [username, setUsername] = useState(df_user);
   const [password, setPassword] = useState(df_pw);

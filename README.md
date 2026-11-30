@@ -50,8 +50,8 @@ CREATE TABLE jobs (
     result_meta JSONB, -- Detailed execution metadata (successful rows, error counts, etc.)
     error_message TEXT, -- Error log if the task fails
     timeout_at TIMESTAMP WITH TIME ZONE, -- Task expiration timeout timestamp
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    create_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    update_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 -- Optimized indexes for worker polling and user status lookups
@@ -117,11 +117,11 @@ CREATE INDEX idx_jobs_user_id ON jobs(user_id);
 * **Concurrency Safety:** Workers must safely compete for pending tasks using PostgreSQL row-level locking (`FOR UPDATE SKIP LOCKED`) to prevent race conditions or duplicate execution:
 ```sql
 UPDATE jobs 
-SET status = 'processing', updated_at = NOW() 
+SET status = 'processing', update_at = NOW() 
 WHERE id = (
     SELECT id FROM jobs 
     WHERE status = 'pending' 
-    ORDER BY created_at ASC 
+    ORDER BY create_at ASC 
     FOR UPDATE SKIP LOCKED 
     LIMIT 1
 ) 
@@ -134,7 +134,7 @@ RETURNING *;
 * **Timeout Handling:** When a worker picks up a task, initialize `timeout_at` (e.g., `NOW() + INTERVAL '15 minutes'`). A background heartbeat/cron monitor should catch stalled jobs:
 ```sql
 UPDATE jobs 
-SET status = 'failed', error_message = 'Task timeout exceeded', updated_at = NOW()
+SET status = 'failed', error_message = 'Task timeout exceeded', update_at = NOW()
 WHERE status = 'processing' AND timeout_at < NOW();
 
 ```

@@ -1,10 +1,10 @@
 export interface MegawanRecord {
   id: number;
   last_update?: string | null;
-  expected_last_update?: string | null;
-  expected_updated_at?: string | null;
-  created_at?: string | null;
-  updated_at?: string | null;
+  expect_last_update?: string | null;
+  expect_update_at?: string | null;
+  create_at?: string | null;
+  update_at?: string | null;
   ma_tb?: string | null;
   ma_lt_ma_tb_sub?: string | null;
   ten_th_bao?: string | null;

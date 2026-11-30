@@ -3,7 +3,7 @@ import logging
 from app.core.config import settings
 from app.core.database import db_manager
 from app.core.security import get_password_hash
-from app.models.user import User
+from app.models.user import UserMd
 from app.repositories.user_repo import user_repo
 
 logging.basicConfig(level=logging.INFO)
@@ -14,7 +14,7 @@ async def seed_default_admin():
     async with db_manager.session_factory() as session:
         existing = await user_repo.get_by_username(session, settings.FIRST_SUPERUSER_USERNAME)
         if not existing:
-            admin_user = User(
+            admin_user = UserMd(
                 username=settings.FIRST_SUPERUSER_USERNAME,
                 hashed_password=get_password_hash(settings.FIRST_SUPERUSER_PASSWORD),
                 role="admin",

@@ -19,7 +19,7 @@ export interface JobStatusResponse {
     [key: string]: any;
   } | null;
   error_message?: string | null;
-  created_at?: string | null;
-  updated_at?: string | null;
+  create_at?: string | null;
+  update_at?: string | null;
 }
 

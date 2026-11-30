@@ -1,6 +1,6 @@
 from typing import Optional, Dict, Any
 from pydantic import BaseModel, Field
-from app.models.job import JobType, JobStatus
+from app.constant.type import JobType
 
 
 class JobCreateResponse(BaseModel):
@@ -21,11 +21,10 @@ class JobStatusResponse(BaseModel):
     download_url: Optional[str] = None
     result_meta: Optional[Dict[str, Any]] = None
     error_message: Optional[str] = None
-    created_at: Optional[str] = None
-    updated_at: Optional[str] = None
+    create_at: Optional[str] = None
+    update_at: Optional[str] = None
 
 
 class JobCreateRequest(BaseModel):
     type: JobType
     meta_params: Optional[Dict[str, Any]] = None
-

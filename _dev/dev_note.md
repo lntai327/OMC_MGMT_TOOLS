@@ -1,7 +1,7 @@
 # TODO
 
 Megawan
-- add input "Thbi Access"
+- add input "Thbi Access": sửa lỗi check lại dữ liệu có khác không khi update
 - csht_upe (tách riêng dữ liệu)
 - thống kê VLAN, IP
 (Megawan à, chị làm gì thì cứ để đó đi,
@@ -74,8 +74,6 @@ mkcert -cert-file cert.pem -key-file key.pem localhost 127.0.0.1 ::1 192.168.1.2
 docker network create "omc_network" | Out-Null
 docker build -f .\docker\postgres.Dockerfile -t omc-postgres:latest .
 docker compose --env-file .env -f .\docker\docker-compose.postgres.prod.yml up -d
-
-docker compose --env-file .env -f .\docker\docker-compose.release.yml up -d --no-deps --build frontend
 
 docker compose -f .\docker\docker-compose.release.yml build
 docker compose --env-file .env -f .\docker\docker-compose.prod.yml up -d

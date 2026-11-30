@@ -1,7 +1,7 @@
 from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
-from app.models.user import User
+from app.models.user import UserMd
 from app.repositories.user_repo import user_repo
 from app.core.security import verify_password, create_access_token, get_password_hash
 from app.schemas.auth import LoginRequest, Token, UserCreate
@@ -25,7 +25,7 @@ class AuthService:
         token = create_access_token(subject=user.username, role=user.role)
         return Token(access_token=token, token_type="bearer", role=user.role, username=user.username)
 
-    async def register_user(self, session: AsyncSession, user_in: UserCreate) -> User:
+    async def register_user(self, session: AsyncSession, user_in: UserCreate) -> UserMd:
         existing = await user_repo.get_by_username(session, user_in.username)
         if existing:
             raise HTTPException(

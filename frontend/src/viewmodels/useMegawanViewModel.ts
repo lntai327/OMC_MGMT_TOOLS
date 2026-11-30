@@ -106,7 +106,7 @@ export function useMegawanViewModel(onJobStarted?: (jobId: string, title: string
       if (selectedRecord?.id) {
         await megawanService.update(selectedRecord.id, {
           ...data,
-          expected_updated_at: selectedRecord.updated_at,
+          expect_update_at: selectedRecord.update_at,
         });
       } else {
         await megawanService.create(data);

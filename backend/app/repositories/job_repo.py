@@ -1,19 +1,21 @@
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any
 from sqlalchemy import select, update, text
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.job import Job, JobStatus, JobType
+from app.models.system.job import JobMd
 from app.repositories.base_repo import BaseRepository
+from app.constant import constant as SC
+from app.constant.type import JobType, JobStatus
 
 
-class JobRepository(BaseRepository[Job]):
+class JobRepository(BaseRepository[JobMd]):
     def __init__(self):
-        super().__init__(Job)
+        super().__init__(JobMd)
 
-    async def get_by_uuid(self, session: AsyncSession, job_id: uuid.UUID) -> Optional[Job]:
+    async def get_by_uuid(self, session: AsyncSession, job_id: uuid.UUID) -> Optional[JobMd]:
         result = await session.execute(
-            select(Job).where(Job.id == job_id)
+            select(JobMd).where(JobMd.id == job_id)
         )
         return result.scalars().first()
 
@@ -25,8 +27,8 @@ class JobRepository(BaseRepository[Job]):
         input_file_path: Optional[str] = None,
         output_file_path: Optional[str] = None,
         result_meta: Optional[Dict[str, Any]] = None,
-    ) -> Job:
-        job = Job(
+    ) -> JobMd:
+        job = JobMd(
             id=uuid.uuid4(),
             user_id=user_id,
             type=job_type,
@@ -46,7 +48,7 @@ class JobRepository(BaseRepository[Job]):
         session: AsyncSession,
         timeout_minutes: int = 15,
         target_job_id: Optional[uuid.UUID] = None,
-    ) -> Optional[Job]:
+    ) -> Optional[JobMd]:
         """Atomically claim a pending task using PostgreSQL FOR UPDATE SKIP LOCKED.
         If target_job_id is provided, tries to claim that specific job safely.
         """
@@ -56,15 +58,15 @@ class JobRepository(BaseRepository[Job]):
         if target_job_id:
             # Lock the specific job
             query = (
-                select(Job)
-                .where(Job.id == target_job_id, Job.status == JobStatus.PENDING)
+                select(JobMd)
+                .where(JobMd.id == target_job_id, JobMd.status == JobStatus.PENDING)
                 .with_for_update(skip_locked=True)
             )
         else:
             query = (
-                select(Job)
-                .where(Job.status == JobStatus.PENDING)
-                .order_by(Job.created_at.asc())
+                select(JobMd)
+                .where(JobMd.status == JobStatus.PENDING)
+                .order_by(JobMd.create_at.asc())
                 .limit(1)
                 .with_for_update(skip_locked=True)
             )
@@ -75,7 +77,7 @@ class JobRepository(BaseRepository[Job]):
         if job:
             job.status = JobStatus.PROCESSING
             job.timeout_at = timeout_at
-            job.updated_at = now
+            job.update_at = now
             await session.flush()
             await session.refresh(job)
             return job
@@ -89,7 +91,7 @@ class JobRepository(BaseRepository[Job]):
         progress: int,
         meta_updates: Optional[Dict[str, Any]] = None
     ) -> None:
-        values = {"progress": progress, "updated_at": datetime.now(timezone.utc)}
+        values = {"progress": progress, SC.K_UPDATE_AT: datetime.now(timezone.utc)}
         if meta_updates:
             job = await self.get_by_uuid(session, job_id)
             if job and job.result_meta:
@@ -100,7 +102,7 @@ class JobRepository(BaseRepository[Job]):
                 values["result_meta"] = meta_updates
 
         await session.execute(
-            update(Job).where(Job.id == job_id).values(**values)
+            update(JobMd).where(JobMd.id == job_id).values(**values)
         )
 
     async def complete_job(
@@ -113,7 +115,7 @@ class JobRepository(BaseRepository[Job]):
         values = {
             "status": JobStatus.COMPLETED,
             "progress": 100,
-            "updated_at": datetime.now(timezone.utc),
+            SC.K_UPDATE_AT: datetime.now(timezone.utc),
         }
         if output_file_path:
             values["output_file_path"] = output_file_path
@@ -121,7 +123,7 @@ class JobRepository(BaseRepository[Job]):
             values["result_meta"] = result_meta
 
         await session.execute(
-            update(Job).where(Job.id == job_id).values(**values)
+            update(JobMd).where(JobMd.id == job_id).values(**values)
         )
 
     async def fail_job(
@@ -131,12 +133,12 @@ class JobRepository(BaseRepository[Job]):
         error_message: str,
     ) -> None:
         await session.execute(
-            update(Job)
-            .where(Job.id == job_id)
+            update(JobMd)
+            .where(JobMd.id == job_id)
             .values(
                 status=JobStatus.FAILED,
                 error_message=error_message,
-                updated_at=datetime.now(timezone.utc),
+                update_at=datetime.now(timezone.utc),
             )
         )
 
@@ -144,15 +146,15 @@ class JobRepository(BaseRepository[Job]):
         """Finds all processing tasks that exceeded their timeout_at and marks them failed."""
         now = datetime.now(timezone.utc)
         result = await session.execute(
-            update(Job)
+            update(JobMd)
             .where(
-                Job.status == JobStatus.PROCESSING,
-                Job.timeout_at < now,
+                JobMd.status == JobStatus.PROCESSING,
+                JobMd.timeout_at < now,
             )
             .values(
                 status=JobStatus.FAILED,
                 error_message="Task timeout exceeded",
-                updated_at=now,
+                update_at=now,
             )
         )
         return result.rowcount or 0

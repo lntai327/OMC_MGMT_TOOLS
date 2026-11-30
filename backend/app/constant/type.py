@@ -1,4 +1,5 @@
 from enum import Enum, auto
+import enum
 from openpyxl.styles import Border, Side, Font, Alignment, PatternFill
 from openpyxl.cell.cell import Cell
 import colorsys
@@ -32,6 +33,16 @@ class PortType(Enum):
     _0_15 = "0_15"
     _1_16 = "1_16"
     _1_4 = "1_4"
+
+class JobType(str, enum.Enum):
+    IMPORT = "import"
+    EXPORT = "export"
+
+class JobStatus(str, enum.Enum):
+    PENDING = "pending"
+    PROCESSING = "processing"
+    COMPLETED = "completed"
+    FAILED = "failed"
 
 # class Symbol(Enum):
 #     MORE = "⋮"

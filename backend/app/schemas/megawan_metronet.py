@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, Field, field_serializer
 from app.core.timezone import isoformat_vietnam
+from app.constant import constant as SC
 
 
 class MegawanBase(BaseModel):
@@ -37,20 +38,20 @@ class MegawanCreate(MegawanBase):
 
 
 class MegawanUpdate(MegawanBase):
-    expected_last_update: Optional[str] = None
-    expected_updated_at: Optional[datetime] = None
+    expect_last_update: Optional[str] = None
+    expect_update_at: Optional[datetime] = None
 
 
 
 class MegawanResponse(MegawanBase):
     id: int
     last_update: Optional[str] = None
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
+    create_at: Optional[datetime] = None
+    update_at: Optional[datetime] = None
 
     model_config = {"from_attributes": True}
 
-    @field_serializer("created_at", "updated_at")
+    @field_serializer(SC.K_CREATE_AT, SC.K_UPDATE_AT)
     def serialize_dt(self, v: Optional[datetime]) -> Optional[str]:
         return isoformat_vietnam(v) if v else None
 

@@ -1,17 +1,17 @@
 from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.user import User
+from app.models.user import UserMd
 from app.repositories.base_repo import BaseRepository
 
 
-class UserRepository(BaseRepository[User]):
+class UserRepository(BaseRepository[UserMd]):
     def __init__(self):
-        super().__init__(User)
+        super().__init__(UserMd)
 
-    async def get_by_username(self, session: AsyncSession, username: str) -> Optional[User]:
+    async def get_by_username(self, session: AsyncSession, username: str) -> Optional[UserMd]:
         result = await session.execute(
-            select(User).where(User.username == username)
+            select(UserMd).where(UserMd.username == username)
         )
         return result.scalars().first()
 

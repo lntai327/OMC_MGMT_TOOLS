@@ -1,4 +1,5 @@
-from typing import List, Optional, Tuple
+from datetime import datetime
+from typing import List, Optional, Tuple, Any
 from sqlalchemy import func, or_, select, desc, asc
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.megawan_metronet import MegawanMetronetMd
@@ -6,7 +7,7 @@ from app.schemas.megawan_metronet import MegawanFilterParams
 from app.repositories.base_repo import BaseRepository
 from app.repositories.thbi_access_repo import thbi_access_repo
 from app.core.timezone import now_vietnam
-
+from app.constant import constant as SC
 
 class MegawanMetronetRepo(BaseRepository[MegawanMetronetMd]):
     def __init__(self):
@@ -106,6 +107,39 @@ class MegawanMetronetRepo(BaseRepository[MegawanMetronetMd]):
         result = await session.execute(query)
         return list(result.scalars().all())
 
+    @staticmethod
+    def _normalize_val(val: Any) -> str:
+        if val is None:
+            return ""
+        return str(val).strip()
+
+    @classmethod
+    def _is_same_last_update(cls, val1: Any, val2: Any) -> bool:
+        s1 = cls._normalize_val(val1)
+        s2 = cls._normalize_val(val2)
+        if s1 == s2:
+            return True
+
+        # Retry by Parse datetimes
+        dt1 = None
+        dt2 = None
+        for fmt in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S.%f", "%Y-%m-%dT%H:%M:%S"):
+            try:
+                dt1 = datetime.strptime(s1, fmt)
+                break
+            except Exception:
+                pass
+        for fmt in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S.%f", "%Y-%m-%dT%H:%M:%S"):
+            try:
+                dt2 = datetime.strptime(s2, fmt)
+                break
+            except Exception:
+                pass
+        if dt1 is not None and dt2 is not None and abs((dt1 - dt2).total_seconds()) <= 1.0:
+            return True
+
+        return False
+
     async def bulk_create(
         self,
         session: AsyncSession,
@@ -114,11 +148,19 @@ class MegawanMetronetRepo(BaseRepository[MegawanMetronetMd]):
         """Bulk insert records for fast Excel import."""
         if not records:
             return 0
-        valid_cols = {c.name for c in MegawanMetronetMd.__table__.columns if c.name != "id"}
-        clean_records = [
-            {k: v for k, v in rec.items() if k in valid_cols}
-            for rec in records
-        ]
+        valid_cols = {c.name for c in MegawanMetronetMd.__table__.columns if c.name != SC.K_ID}
+        now = now_vietnam()
+        now_str = now.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+        clean_records = []
+        for rec in records:
+            clean_rec = {
+                k: v for k, v in rec.items()
+                if k in valid_cols and k not in {SC.K_CREATE_AT, SC.K_UPDATE_AT, SC.K_LAST_UPDATE}
+            }
+            clean_rec[SC.K_LAST_UPDATE] = now_str
+            clean_rec[SC.K_CREATE_AT] = now
+            clean_rec[SC.K_UPDATE_AT] = now
+            clean_records.append(clean_rec)
         objects = [MegawanMetronetMd(**rec) for rec in clean_records if rec]
         session.add_all(objects)
         await session.flush()
@@ -130,37 +172,73 @@ class MegawanMetronetRepo(BaseRepository[MegawanMetronetMd]):
         record_dict: dict,
     ) -> str:
         """Insert or update a record based on the 'id' field.
-
-        - If id is a valid integer and a matching row exists → update it.
-        - Otherwise → insert a new row (auto-increment id).
-
-        Returns 'updated' or 'inserted'.
         """
         valid_cols = {c.name for c in MegawanMetronetMd.__table__.columns}
-        # Non-writable columns during update (preserve original created_at)
-        skip_on_update = {"id", "created_at"}
+        skip_on_update = {SC.K_ID, SC.K_CREATE_AT, SC.K_UPDATE_AT, SC.K_LAST_UPDATE}
 
-        raw_id = record_dict.get("id")
+        raw_id = record_dict.get(SC.K_ID)
+        record_id = None
         if raw_id is not None and str(raw_id).strip() != "":
             try:
-                record_id = int(raw_id)
-                existing = await session.get(MegawanMetronetMd, record_id)
-                if existing:
-                    for k, v in record_dict.items():
-                        if k not in skip_on_update and k in valid_cols:
-                            setattr(existing, k, v)
-                    existing.updated_at = now_vietnam()
-                    await session.flush()
-                    return "updated"
+                record_id = int(str(raw_id).strip())
             except (ValueError, TypeError):
-                pass  # id không hợp lệ → fall-through to insert
+                record_id = None
 
-        # Insert new (never write id — let auto-increment handle it)
-        insert_cols = {k: v for k, v in record_dict.items() if k in valid_cols and k != "id"}
+        if record_id is not None:
+            existing = await session.get(MegawanMetronetMd, record_id)
+            if existing:
+                # 1. Kiểm tra tính nhất quán dữ liệu (last_update trong input phải khớp với DB)
+                input_last_update = record_dict.get(SC.K_LAST_UPDATE)
+                if not self._is_same_last_update(input_last_update, existing.last_update):
+                    raise ValueError(
+                        f"Data not consistent (id={record_id}): 'last_update' in file Excel "
+                        f"('{self._normalize_val(input_last_update)}') not match DB "
+                        f"('{self._normalize_val(existing.last_update)}')."
+                    )
+
+                # 2. Kiểm tra xem các trường khác có thay đổi giá trị thực tế hay không
+                has_difference = False
+                for col in valid_cols:
+                    if col in skip_on_update:
+                        continue
+                    if col in record_dict:
+                        db_val = self._normalize_val(getattr(existing, col, None))
+                        input_val = self._normalize_val(record_dict[col])
+                        if db_val != input_val:
+                            has_difference = True
+                            break
+
+                # Nếu dữ liệu tương đồng, không thực hiện update
+                if not has_difference:
+                    return SC.K_UNCHANGE
+
+                # 3. Thực hiện update: cập nhật các trường và gán last_update theo thời điểm hiện tại
+                now = now_vietnam()
+                now_str = now.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+                for k, v in record_dict.items():
+                    if k not in skip_on_update and k in valid_cols:
+                        setattr(existing, k, v)
+                existing.last_update = now_str
+                existing.update_at = now
+                await session.flush()
+
+                return SC.K_UPDATE
+
+        # Insert new (không ghi id — để auto-increment xử lý; last_update lấy thời điểm hiện tại)
+        now = now_vietnam()
+        now_str = now.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+        insert_cols = {
+            k: v for k, v in record_dict.items()
+            if k in valid_cols and k not in {SC.K_ID, SC.K_CREATE_AT, SC.K_UPDATE_AT, SC.K_LAST_UPDATE}
+        }
+        insert_cols[SC.K_LAST_UPDATE] = now_str
+        insert_cols[SC.K_CREATE_AT] = now
+        insert_cols[SC.K_UPDATE_AT] = now
         obj = MegawanMetronetMd(**insert_cols)
         session.add(obj)
         await session.flush()
-        return "inserted"
+
+        return SC.K_INSERT
 
     async def delete_by_id(
         self,
@@ -169,7 +247,7 @@ class MegawanMetronetRepo(BaseRepository[MegawanMetronetMd]):
     ) -> bool:
         """Delete a record by its primary key id.
 
-        Returns True if deleted, False if not found or id invalid.
+        Returns True if delete, False if not found or id invalid.
         """
         if record_id is None or str(record_id).strip() == "":
             return False
@@ -187,9 +265,9 @@ class MegawanMetronetRepo(BaseRepository[MegawanMetronetMd]):
 
     async def get_distinct_field_options(self, session: AsyncSession) -> dict[str, List[str]]:
         cols = {
-            "loai_hinh_tb": MegawanMetronetMd.loai_hinh_tb,
-            "loai_kenh": MegawanMetronetMd.loai_kenh,
-            "trang_thai": MegawanMetronetMd.trang_thai,
+            SC.K_LOAI_HINH_TB: MegawanMetronetMd.loai_hinh_tb,
+            SC.K_LOAI_KENH: MegawanMetronetMd.loai_kenh,
+            SC.K_TRANG_THAI: MegawanMetronetMd.trang_thai,
         }
         result: dict[str, List[str]] = {}
         for key, col in cols.items():
@@ -204,7 +282,7 @@ class MegawanMetronetRepo(BaseRepository[MegawanMetronetMd]):
             result[key] = distinct_values
 
         #
-        result["ten_thbi"] = await thbi_access_repo.get_distinct_gpon_devices(session)
+        result["ten_thbi"] = await thbi_access_repo.get_distinct_devices(session)
 
         return result
 

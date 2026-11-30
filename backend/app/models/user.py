@@ -2,9 +2,10 @@ from sqlalchemy import BigInteger, Boolean, String
 from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base, TimestampMixin
 from app.core.timezone import isoformat_vietnam
+from app.constant import constant as SC
 
 
-class User(Base, TimestampMixin):
+class UserMd(Base, TimestampMixin):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
@@ -15,11 +16,11 @@ class User(Base, TimestampMixin):
 
     def to_dict(self) -> dict:
         return {
-            "id": self.id,
+            SC.K_ID: self.id,
             "username": self.username,
             "role": self.role,
             "is_active": self.is_active,
-            "created_at": isoformat_vietnam(self.created_at) if self.created_at else None,
-            "updated_at": isoformat_vietnam(self.updated_at) if self.updated_at else None,
+            SC.K_CREATE_AT: isoformat_vietnam(self.create_at) if self.create_at else None,
+            SC.K_UPDATE_AT: isoformat_vietnam(self.update_at) if self.update_at else None,
         }
 

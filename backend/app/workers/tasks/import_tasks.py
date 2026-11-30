@@ -134,6 +134,7 @@ async def _run_import_by_action(
     inserted_rows = 0
     updated_rows = 0
     deleted_rows = 0
+    unchanged_rows = 0
     failed_counter = 0
 
     try:
@@ -184,22 +185,29 @@ async def _run_import_by_action(
                     try:
                         async with session.begin_nested():
                             match str(action_val).strip().lower():
-                                case "delete":
-                                    deleted = await repo.delete_by_id(session, row_id)
-                                    if deleted:
+                                case SC.K_DELETE:
+                                    delete = await repo.delete_by_id(session, row_id)
+                                    if delete:
                                         deleted_rows += 1
                                     else:
                                         logger.warning(
                                             f"Job {job_id_str}: delete failed — id={row_id} not found."
                                         )
                                         failed_counter += 1
-                                case "insert":
-                                    # "insert" → upsert
+                                case SC.K_INSERT:
+                                    # SC.K_INSERT → upsert
                                     result = await repo.upsert_by_id(session, row)
-                                    if result == "updated":
+                                    if result == SC.K_UPDATE:
                                         updated_rows += 1
-                                    else:
+                                    elif result == SC.K_INSERT:
                                         inserted_rows += 1
+                                    elif result == SC.K_UNCHANGE:
+                                        unchanged_rows += 1
+                                    else:
+                                        logger.warning(
+                                            f"Job {job_id_str}: id={row_id} unexpected upsert result '{result}'."
+                                        )
+                                        failed_counter += 1
                                 case _:
                                     logger.warning(
                                         f"Job {job_id_str}: id={row_id} unknown action '{action_val}'."
@@ -207,7 +215,7 @@ async def _run_import_by_action(
                                     failed_counter += 1
                     except Exception as e:
                         logger.error(
-                            f"Job {job_id_str}: failed to process row (action={action_val!r}): {e}"
+                            f"Job {job_id_str}: failed to process row id={row_id} (action={action_val!r}): {e}"
                         )
                         failed_counter += 1
 
@@ -220,10 +228,11 @@ async def _run_import_by_action(
                 "failed_counter": failed_counter,
                 "detail": (
                     f"Tổng bản ghi: {total_rows}\n"
-                    f"Thành công: {inserted_rows + updated_rows + deleted_rows}\n"
+                    f"Thành công: {inserted_rows + updated_rows + deleted_rows + unchanged_rows}\n"
                     f"Đã thêm: {inserted_rows}\n"
                     f"Cập nhật: {updated_rows}\n"
-                    f"Đã xóa: {deleted_rows}"
+                    f"Xóa: {deleted_rows}\n"
+                    f"Không đổi: {unchanged_rows}"
                 ),
             }
 
@@ -237,10 +246,11 @@ async def _run_import_by_action(
             "failed_counter": failed_counter,
             "detail": (
                 f"Tổng bản ghi: {total_rows}\n"
-                f"Thành công: {inserted_rows + updated_rows + deleted_rows}\n"
-                f"Đã thêm: {inserted_rows}\n"
+                f"Thành công: {inserted_rows + updated_rows + deleted_rows + unchanged_rows}\n"
+                f"Thêm: {inserted_rows}\n"
                 f"Cập nhật: {updated_rows}\n"
-                f"Đã xóa: {deleted_rows}"
+                f"Xóa: {deleted_rows}\n"
+                f"Không đổi: {unchanged_rows}"
             ),
         }
         async with get_worker_session() as session:
@@ -248,9 +258,9 @@ async def _run_import_by_action(
 
         publish_progress_event(job_id_str, 100, "completed", final_meta)
         logger.info(
-            f"Job {job_id_str} ({file_key}) hoàn tất. "
-            f"Tổng: {total_rows} | Thêm: {inserted_rows} | Cập nhật: {updated_rows} "
-            f"| Xóa: {deleted_rows} | Lỗi: {failed_counter}"
+            f"Job {job_id_str} ({file_key}) completed. "
+            f"Total: {total_rows} | Insert: {inserted_rows} | Update: {updated_rows} "
+            f"| unchange: {unchanged_rows} | delete: {deleted_rows} | failed: {failed_counter}"
         )
 
     except Exception as e:
@@ -309,11 +319,11 @@ async def _run_import_sync_by_key(
                     continue
                 key = str(ten_ht).strip()
                 excel_records[key] = {
-                    "ma_csht": str(row.get(SC.K_MA_CSHT) or "").strip(),
-                    "ten_he_thong": key,
-                    "chuc_nang": str(row.get(SC.K_CHUC_NANG) or "").strip(),
-                    "ip": str(row.get(SC.K_IP) or "").strip(),
-                    "dong": str(row.get(SC.K_DONG) or "").strip(),
+                    SC.K_MA_CSHT: str(row.get(SC.K_MA_CSHT) or "").strip(),
+                    SC.K_TEN_HE_THONG: key,
+                    SC.K_CHUC_NANG: str(row.get(SC.K_CHUC_NANG) or "").strip(),
+                    SC.K_IP: str(row.get(SC.K_IP) or "").strip(),
+                    SC.K_DONG: str(row.get(SC.K_DONG) or "").strip(),
                 }
 
         publish_progress_event(job_id_str, 40, "processing")
@@ -326,17 +336,11 @@ async def _run_import_sync_by_key(
         # 3. Hoàn thành Job
         final_meta = {
             "failed_counter": 0,
-            "total_excel_rows": total_rows,
-            "unique_excel_keys": len(excel_records),
-            "inserted": stats["inserted"],
-            "updated": stats["updated"],
-            "deleted": stats["deleted"],
             "detail": (
-                f"Tổng bản ghi Excel: {total_rows}\n"
-                f"Thiết bị hợp lệ: {len(excel_records)}\n"
-                f"Đã thêm mới: {stats['inserted']}\n"
-                f"Đã cập nhật: {stats['updated']}\n"
-                f"Đã xóa khỏi DB: {stats['deleted']}"
+                f"Thêm: {stats['insert']}\n"
+                f"Cập nhật: {stats['update']}\n"
+                f"Xóa: {stats['delete']}\n"
+                f"Không đổi: {stats['unchange']}"
             ),
         }
 
@@ -346,7 +350,7 @@ async def _run_import_sync_by_key(
         publish_progress_event(job_id_str, 100, "completed", final_meta)
         logger.info(
             f"Job {job_id_str} ({file_key}) sync complete. "
-            f"Create: {stats['inserted']} | Update: {stats['updated']} | Delete: {stats['deleted']}"
+            f"Create: {stats['insert']} | Update: {stats['update']} | Unchanged: {stats['unchange']} | Delete: {stats['delete']}"
         )
 
     except Exception as e:

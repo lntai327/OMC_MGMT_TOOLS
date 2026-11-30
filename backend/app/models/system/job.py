@@ -16,25 +16,13 @@ from sqlalchemy.types import JSON
 from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base, GUID
 from app.core.timezone import isoformat_vietnam, now_vietnam
-
-
-class JobType(str, enum.Enum):
-    IMPORT = "import"
-    EXPORT = "export"
-
-
-class JobStatus(str, enum.Enum):
-    PENDING = "pending"
-    PROCESSING = "processing"
-    COMPLETED = "completed"
-    FAILED = "failed"
-
+from app.constant import constant as SC
+from app.constant.type import JobType, JobStatus
 
 # Dialect-compatible JSON/JSONB type
 CompatibleJSON = JSON().with_variant(JSONB, "postgresql")
 
-
-class Job(Base):
+class JobMd(Base):
     __tablename__ = "jobs"
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -59,13 +47,13 @@ class Job(Base):
     error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     timeout_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    created_at: Mapped[datetime] = mapped_column(
+    create_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=now_vietnam,
         server_default=func.now(),
         nullable=False,
     )
-    updated_at: Mapped[datetime] = mapped_column(
+    update_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=now_vietnam,
         onupdate=now_vietnam,
@@ -80,7 +68,7 @@ class Job(Base):
 
     def to_dict(self) -> dict:
         return {
-            "id": str(self.id),
+            SC.K_ID: str(self.id),
             "user_id": self.user_id,
             "type": self.type.value if isinstance(self.type, JobType) else self.type,
             "status": self.status.value if isinstance(self.status, JobStatus) else self.status,
@@ -90,7 +78,7 @@ class Job(Base):
             "result_meta": self.result_meta,
             "error_message": self.error_message,
             "timeout_at": isoformat_vietnam(self.timeout_at) if self.timeout_at else None,
-            "created_at": isoformat_vietnam(self.created_at) if self.created_at else None,
-            "updated_at": isoformat_vietnam(self.updated_at) if self.updated_at else None,
+            SC.K_CREATE_AT: isoformat_vietnam(self.create_at) if self.create_at else None,
+            SC.K_UPDATE_AT: isoformat_vietnam(self.update_at) if self.update_at else None,
         }
 

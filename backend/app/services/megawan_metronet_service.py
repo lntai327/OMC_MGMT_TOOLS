@@ -12,7 +12,7 @@ from app.schemas.megawan_metronet import (
     MegawanFieldOptions,
 )
 from app.schemas.common import PaginationParams, PaginatedResponse
-
+from app.constant import constant as SC
 
 class MegawanMetronetService:
     async def get_records(
@@ -50,9 +50,9 @@ class MegawanMetronetService:
     async def create(self, session: AsyncSession, data: MegawanCreate) -> MegawanResponse:
         record_dict = data.model_dump(exclude_unset=True)
         now = now_vietnam()
-        record_dict["last_update"] = now.strftime("%Y-%m-%d %H:%M:%S")
-        record_dict["created_at"] = now
-        record_dict["updated_at"] = now
+        record_dict[SC.K_LAST_UPDATE] = now.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]  # Format to milliseconds
+        record_dict[SC.K_CREATE_AT] = now
+        record_dict[SC.K_UPDATE_AT] = now
 
         created = await megawan_metronet_repo.create(session, record_dict)
         return MegawanResponse.model_validate(created)
@@ -62,17 +62,17 @@ class MegawanMetronetService:
         if not record:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Record not found")
 
-        # Optimistic locking check using updated_at timestamp to prevent lost updates
-        if data.expected_updated_at and record.updated_at:
+        # Optimistic locking check using update_at timestamp to prevent lost updates
+        if data.expect_update_at and record.update_at:
             rec_ts = (
-                record.updated_at.timestamp()
-                if record.updated_at.tzinfo
-                else record.updated_at.replace(tzinfo=timezone.utc).timestamp()
+                record.update_at.timestamp()
+                if record.update_at.tzinfo
+                else record.update_at.replace(tzinfo=timezone.utc).timestamp()
             )
             exp_ts = (
-                data.expected_updated_at.timestamp()
-                if data.expected_updated_at.tzinfo
-                else data.expected_updated_at.replace(tzinfo=timezone.utc).timestamp()
+                data.expect_update_at.timestamp()
+                if data.expect_update_at.tzinfo
+                else data.expect_update_at.replace(tzinfo=timezone.utc).timestamp()
             )
             if abs(rec_ts - exp_ts) > 0.001:
                 raise HTTPException(
@@ -80,9 +80,9 @@ class MegawanMetronetService:
                     detail="Bản ghi đã được người dùng khác cập nhật trước đó. Tải lại dữ liệu trước khi sửa đổi.",
                 )
         elif (
-            data.expected_last_update
+            data.expect_last_update
             and record.last_update
-            and record.last_update != data.expected_last_update
+            and record.last_update != data.expect_last_update
         ):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -91,14 +91,14 @@ class MegawanMetronetService:
 
         record_dict = data.model_dump(
             exclude_unset=True,
-            exclude={"expected_last_update", "expected_updated_at"}
+            exclude={SC.K_EXPECT_LAST_UPDATE, SC.K_EXPECT_UPDATE_AT}
         )
         now = now_vietnam()
-        record_dict["last_update"] = now.strftime("%Y-%m-%d %H:%M:%S")
-        record_dict["updated_at"] = now
+        record_dict[SC.K_LAST_UPDATE] = now.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]  # Format to milliseconds
+        record_dict[SC.K_UPDATE_AT] = now
 
-        updated = await megawan_metronet_repo.update(session, record_id, record_dict)
-        return MegawanResponse.model_validate(updated)
+        update = await megawan_metronet_repo.update(session, record_id, record_dict)
+        return MegawanResponse.model_validate(update)
 
     async def delete(self, session: AsyncSession, record_id: int) -> bool:
         record = await megawan_metronet_repo.get(session, record_id)

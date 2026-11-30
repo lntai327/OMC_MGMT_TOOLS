@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.dependencies import get_current_user, require_roles
-from app.models.user import User
+from app.models.user import UserMd
 from app.schemas.common import MessageResponse, PaginatedResponse, PaginationParams
 from app.schemas.job import JobCreateResponse
 from app.schemas.megawan_metronet import (
@@ -47,7 +47,7 @@ async def list_megawan_records(
     ten_thbi: Optional[str] = None,
     all_search: Optional[str] = None,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: UserMd = Depends(get_current_user),
 ):
     filters = MegawanFilterParams(
         loai_hinh_tb=loai_hinh_tb,
@@ -70,7 +70,7 @@ async def list_megawan_records(
 @router.get("/field-options", response_model=MegawanFieldOptions)
 async def get_megawan_field_options(
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: UserMd = Depends(get_current_user),
 ):
     return await megawan_metronet_service.get_field_options(session)
 
@@ -79,7 +79,7 @@ async def get_megawan_field_options(
 async def get_megawan_record(
     record_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: UserMd = Depends(get_current_user),
 ):
     return await megawan_metronet_service.get_by_id(session, record_id)
 
@@ -88,7 +88,7 @@ async def get_megawan_record(
 async def create_megawan_record(
     data: MegawanCreate,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_roles(["admin", "operator"])),
+    current_user: UserMd = Depends(require_roles(["admin", "operator"])),
 ):
     return await megawan_metronet_service.create(session, data)
 
@@ -98,7 +98,7 @@ async def update_megawan_record(
     record_id: int,
     data: MegawanUpdate,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_roles(["admin", "operator"])),
+    current_user: UserMd = Depends(require_roles(["admin", "operator"])),
 ):
     return await megawan_metronet_service.update(session, record_id, data)
 
@@ -107,7 +107,7 @@ async def update_megawan_record(
 async def delete_megawan_record(
     record_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_roles(["admin"])),
+    current_user: UserMd = Depends(require_roles(["admin"])),
 ):
     await megawan_metronet_service.delete(session, record_id)
     return MessageResponse(message=f"Record {record_id} deleted successfully.")
@@ -118,7 +118,7 @@ async def import_megawan_excel(
     file: UploadFile = File(...),
     file_type: str = Query(SC.K_EXCEL_MEGAWAN, description="Excel: Megawan-Metronet hoặc Thiết bị OLT"),
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_roles(["admin", "operator"])),
+    current_user: UserMd = Depends(require_roles(["admin", "operator"])),
 ):
     """Async Job endpoint accepting Excel upload and queuing Celery worker."""
     if not file.filename.endswith((".xlsx", ".xls")):
@@ -153,7 +153,7 @@ async def import_megawan_excel(
 async def export_megawan_excel(
     filters: MegawanFilterParams,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: UserMd = Depends(get_current_user),
 ):
     """Async Job endpoint accepting filter criteria and queuing Celery export worker."""
     return await job_service.create_export_job(

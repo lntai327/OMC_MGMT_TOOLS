@@ -5,13 +5,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import decode_token
-from app.models.user import User
+from app.models.user import UserMd
 from app.repositories.user_repo import user_repo
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 
 
-async def get_user_by_token(session: AsyncSession, token: str) -> Optional[User]:
+async def get_user_by_token(session: AsyncSession, token: str) -> Optional[UserMd]:
     """Validate a JWT token and return the corresponding active user, or None."""
     payload = decode_token(token)
     if payload is None:
@@ -28,7 +28,7 @@ async def get_user_by_token(session: AsyncSession, token: str) -> Optional[User]
 async def get_current_user(
     token: Optional[str] = Depends(oauth2_scheme),
     session: AsyncSession = Depends(get_db),
-) -> User:
+) -> UserMd:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -47,7 +47,7 @@ async def get_current_user_flexible(
     token: Optional[str] = Query(None),
     authorization: Optional[str] = Header(None),
     session: AsyncSession = Depends(get_db),
-) -> User:
+) -> UserMd:
     """Accept token from either Authorization header or ?token= query parameter."""
     auth_token = None
     if authorization and authorization.startswith("Bearer "):
@@ -73,7 +73,7 @@ async def get_current_user_flexible(
 
 
 def require_roles(allowed_roles: List[str]) -> Callable:
-    async def role_checker(current_user: User = Depends(get_current_user)) -> User:
+    async def role_checker(current_user: UserMd = Depends(get_current_user)) -> UserMd:
         if current_user.role not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

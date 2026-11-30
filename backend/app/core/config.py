@@ -21,15 +21,7 @@ class Settings(BaseSettings):
     BACKEND_PORT: int = 8000
     CORS_ORIGINS: List[str] = [
         "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "https://localhost",
-        "https://127.0.0.1",
-        "http://localhost",
-        "http://127.0.0.1",
-        "https://localhost:3000",
-        "https://127.0.0.1:3000",
-        "https://192.168.1.200",
-        "https://10.53.67.140",
+        "http://127.0.0.1:3000"
     ]
 
     # Database
