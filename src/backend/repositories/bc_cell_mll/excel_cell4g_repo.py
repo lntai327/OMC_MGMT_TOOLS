@@ -8,7 +8,7 @@ from share.constant import constant as SC
 class Cell4gSheet:
     def __init__(self):
         self.trthai_hdong = None
-        self.ten_tren_he_thong = None
+        self.ten_he_thong = None
         self.ma_csht_cua_cell = None
         self.ma_csht_cua_tram = None
         self.dia_chi = None
@@ -19,7 +19,7 @@ class Cell4gSheet:
     def to_dict(self):
         return {
             SC.K_TRANG_THAI_HDONG: self.trthai_hdong,
-            SC.K_TEN_TREN_HE_THONG: self.ten_tren_he_thong,
+            SC.K_TEN_HE_THONG: self.ten_he_thong,
             SC.K_MA_CSHT_CUA_CELL: self.ma_csht_cua_cell, 
             SC.K_MA_CSHT_CUA_TRAM: self.ma_csht_cua_tram,
             SC.K_DIA_CHI: self.dia_chi,
@@ -28,7 +28,7 @@ class Cell4gSheet:
 
     def load(self, item_dic):
         self.trthai_hdong = item_dic.get(SC.K_UI_TRANG_THAI_HDONG)
-        self.ten_tren_he_thong = item_dic.get(SC.K_UI_TEN_TREN_HE_THONG)
+        self.ten_he_thong = item_dic.get(SC.K_UI_TEN_TREN_HE_THONG)
         self.ma_csht_cua_cell = item_dic.get(SC.K_UI_MA_CSHT_CUA_CELL)
         self.ma_csht_cua_tram = item_dic.get(SC.K_UI_MA_CSHT_CUA_TRAM)
         self.dia_chi = item_dic.get(SC.K_UI_DIA_CHI)

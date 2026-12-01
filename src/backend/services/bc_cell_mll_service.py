@@ -108,7 +108,7 @@ class BcCellMllService:
                     [SC.K_TEN_TTVT_TRAM_VT_NETX]).lower()
             except KeyError as e:
                 LoggerUtil.get_logger().warning(
-                    f'_count_tong_cell_hien_co failed {cell[SC.K_TEN_TREN_HE_THONG]}'
+                    f'_count_tong_cell_hien_co failed {cell[SC.K_TEN_HE_THONG]}'
                     f' {SC.K_UI_MSG_KTTHAY_CSHT}'
                 )
                 continue
@@ -135,10 +135,10 @@ class BcCellMllService:
                         self._count_tong_cell_dict[ttvt] += 1
 
                     # make item list theo ma_csht_cell, ma_tram
-                    ma_tram = self._extract_ma_tram_from_ten_ne(cell[SC.K_TEN_TREN_HE_THONG])
+                    ma_tram = self._extract_ma_tram_from_ten_ne(cell[SC.K_TEN_HE_THONG])
                     if ma_tram is None:
                         LoggerUtil.get_logger().error(
-                            f'_count_tong_cell_hien_co failed {cell[SC.K_TEN_TREN_HE_THONG]} không xác định mã trạm'
+                            f'_count_tong_cell_hien_co failed {cell[SC.K_TEN_HE_THONG]} không xác định mã trạm'
                         )
                         continue
                     if ma_csht_cell not in self._cellxg_item_list_latest_ma_csht_dict_ma_tram_dict.keys():
@@ -147,7 +147,7 @@ class BcCellMllService:
 
             except KeyError as e:
                 LoggerUtil.get_logger().warning(
-                    f'_count_tong_cell_hien_co failed {cell[SC.K_TEN_TREN_HE_THONG]} {SC.K_UI_MSG_NOT_DETECT_SITE}'
+                    f'_count_tong_cell_hien_co failed {cell[SC.K_TEN_HE_THONG]} {SC.K_UI_MSG_NOT_DETECT_SITE}'
                 )
                 continue
 
@@ -169,7 +169,7 @@ class BcCellMllService:
 
         for item in cellxg_item_list_all:
             try:
-                key = item[SC.K_TEN_TREN_HE_THONG]
+                key = item[SC.K_TEN_HE_THONG]
                 self._cellxg_item_ten_tren_he_thong_dict[key] = item
                 key = item[SC.K_MA_CSHT_CUA_CELL]
                 self._cellxg_item_ma_csht_cell_dict[key] = item
@@ -185,7 +185,7 @@ class BcCellMllService:
             self._cell3g_sheet_maker_instance.cell3g_items_list_all
 
         for item in self._cellxg_item_list_latest:
-            self._cellxg_item_ten_tren_he_thong_dict[item[SC.K_TEN_TREN_HE_THONG]] = item
+            self._cellxg_item_ten_tren_he_thong_dict[item[SC.K_TEN_HE_THONG]] = item
             #
             self._cellxg_item_ma_csht_cell_dict[item[SC.K_MA_CSHT_CUA_CELL]] = item
 

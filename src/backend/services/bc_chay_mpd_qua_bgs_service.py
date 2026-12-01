@@ -5,6 +5,7 @@ import openpyxl
 import shutil
 from datetime import datetime, timedelta, timezone #date,
 from openpyxl.styles import Font
+from itertools import zip_longest, chain
 
 from backend.constant import type as T
 from backend.repositories.common_csht_ccl_repo import CshtCclService
@@ -52,22 +53,25 @@ class BcChayMpdQuaBgsService:
         self._tht_ttvt_maker.load()
 
         self._bts_all_items_ten_tren_hthong_dict = {}
-        for item in self._gnodeb5g_sheet_maker.gnodeb5g_items_list_all:
-            self._bts_all_items_ten_tren_hthong_dict[
-                (item[SC.K_TEN_TREN_HE_THONG_COMPACT])
-            ] = item
+        for item in chain(
+            self._gnodeb5g_sheet_maker.gnodeb5g_items_list_all,
+            self._enodeb4g_sheet_maker.enodeb4g_items_list_all,
+            self._nodeb3g_sheet_maker.nodeb3g_items_list_all
+        ):
+            ten_he_thong_compact = item[SC.K_TEN_HE_THONG_COMPACT]
 
-        for item in self._enodeb4g_sheet_maker.enodeb4g_items_list_all:
-            self._bts_all_items_ten_tren_hthong_dict[
-                (item[SC.K_TEN_TREN_HE_THONG_COMPACT])
-            ] = item
+            if ten_he_thong_compact not in self._bts_all_items_ten_tren_hthong_dict:
+                self._bts_all_items_ten_tren_hthong_dict[
+                    (item[SC.K_TEN_HE_THONG_COMPACT])
+                ] = item
+            else:
+                ma_csht = item.get(SC.K_MA_CSHT, "")
+                if str(ma_csht).lower() not in ["", "none"]:
+                    self._bts_all_items_ten_tren_hthong_dict[
+                        (item[SC.K_TEN_HE_THONG_COMPACT])
+                    ] = item
 
-        for item in self._nodeb3g_sheet_maker.nodeb3g_items_list_all:
-            self._bts_all_items_ten_tren_hthong_dict[
-                (item[SC.K_TEN_TREN_HE_THONG_COMPACT])
-            ] = item
-
-    def _make_data_bc_chi_tiet_item(self, item_dict):
+    def _make_data_bc_chi_tiet_item(self, item_dict: dict):
         _item = {}
         _item[SC.K_STT] = 0
         _item[SC.K_NE] = item_dict[SC.K_TEN_NE]
@@ -82,15 +86,18 @@ class BcChayMpdQuaBgsService:
 
         try:
             ma_csht = self._bts_all_items_ten_tren_hthong_dict\
-                [(item_dict[SC.K_TEN_TREN_HE_THONG_COMPACT])]\
+                [(item_dict[SC.K_TEN_HE_THONG_COMPACT])]\
                 [SC.K_MA_CSHT]
             _item[SC.K_UI_TEN_TRAM] = self._bts_all_items_ten_tren_hthong_dict\
-                [(item_dict[SC.K_TEN_TREN_HE_THONG_COMPACT])]\
+                [(item_dict[SC.K_TEN_HE_THONG_COMPACT])]\
                 [SC.K_TEN_QUAN_LY]
         except KeyError as e:
             msg = f'{SC.K_UI_MSG_KTTHAY_NE}'
             LoggerUtil.get_logger().warning(
                 f'BcChayMpdQuaBgsService _make_data_bc_chi_tiet_item {_item[SC.K_NE]} {msg} {e}'
+                f' bst item {self._bts_all_items_ten_tren_hthong_dict.get(
+                    (item_dict.get(SC.K_TEN_HE_THONG_COMPACT))
+                )}'
             )
             if self._ui_set_error_callback: self._ui_set_error_callback(_item[SC.K_NE], msg)
             ma_csht = SC.K_UI_MSG_MISS_DB
@@ -104,9 +111,14 @@ class BcChayMpdQuaBgsService:
             msg = f'{SC.K_UI_MSG_KGAN_CSHT}'
             if self._ui_set_error_callback: self._ui_set_error_callback(_item[SC.K_NE], msg)
             LoggerUtil.get_logger().warning(
-                (f'BcChayMpdQuaBgsService _make_data_bc_chi_tiet_item failed {_item[SC.K_NE]} : {msg}'))
+                f'BcChayMpdQuaBgsService _make_data_bc_chi_tiet_item failed {_item[SC.K_NE]} : {msg}'
+                f' bst item {self._bts_all_items_ten_tren_hthong_dict.get(
+                    (item_dict.get(SC.K_TEN_HE_THONG_COMPACT))
+                )}'
+            )
             _item[SC.K_UI_DON_VI_QUAN_LY] = SC.K_UI_MSG_MISS_DB
             _item[SC.K_TTVT_2] = SC.K_UI_MSG_MISS_DB
+
             return _item
 
         try:

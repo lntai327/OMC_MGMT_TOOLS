@@ -2,6 +2,7 @@ import locale
 import shutil
 import os
 from collections import defaultdict
+from unittest import case
 import numpy as np
 import re
 from typing import DefaultDict
@@ -104,17 +105,17 @@ class BcCbaoMllService:
         self._bts_all_items_ten_tren_hthong_dict = {}
         for item in self._gnodeb5g_sheet_maker.gnodeb5g_items_list_all:
             self._bts_all_items_ten_tren_hthong_dict[
-                (item[SC.K_TEN_TREN_HE_THONG_COMPACT], T.HeThong._5G.value)
+                (item[SC.K_TEN_HE_THONG_COMPACT], T.HeThong._5G.value)
             ] = item
 
         for item in self._enodeb4g_sheet_maker.enodeb4g_items_list_all:
             self._bts_all_items_ten_tren_hthong_dict[
-                (item[SC.K_TEN_TREN_HE_THONG_COMPACT], T.HeThong._4G.value)
+                (item[SC.K_TEN_HE_THONG_COMPACT], T.HeThong._4G.value)
             ] = item
 
         for item in self._nodeb3g_sheet_maker.nodeb3g_items_list_all:
             self._bts_all_items_ten_tren_hthong_dict[
-                (item[SC.K_TEN_TREN_HE_THONG_COMPACT], T.HeThong._3G.value)
+                (item[SC.K_TEN_HE_THONG_COMPACT], T.HeThong._3G.value)
             ] = item
 
         self._bts_xg_ma_tram_dict = defaultdict(list)
@@ -123,7 +124,7 @@ class BcCbaoMllService:
             self._enodeb4g_sheet_maker.enodeb4g_items_list_all +\
             self._nodeb3g_sheet_maker.nodeb3g_items_list_all
         for item in self._bts_xg_onair_items_list:
-            ma_tram = self._extract_ma_tram_from_ten_ne(item[SC.K_TEN_TREN_HE_THONG])
+            ma_tram = self._extract_ma_tram_from_ten_ne(item[SC.K_TEN_HE_THONG])
             self._bts_xg_ma_tram_dict[ma_tram].append(item)
 
     #***************************Define function************************#
@@ -144,7 +145,7 @@ class BcCbaoMllService:
             return False
 
         ne = item_dict[SC.K_NE]
-        ne_compact = ne[2:].replace("-", "") if ne else ""
+        ne_compact = ne[2:].replace("-", "").replace("_", "") if ne else ""
 
         try:
             if str(self._bts_all_items_ten_tren_hthong_dict\
@@ -231,6 +232,8 @@ class BcCbaoMllService:
         return data_bc_chi_tiet_item_list_sorted
 
     def _make_thgke_bts_chi_tiet_xg_item(self, xg_item_dict: dict, ttvt: str) -> dict:
+        ma_csht = xg_item_dict.get(SC.K_MA_CSHT, "N/A")
+
         item = {
             SC.K_TO_HA_TANG: self._tht_ttvt_maker.ttvt_dict\
                 .get(ttvt.strip().lower(), {})\
@@ -238,8 +241,8 @@ class BcCbaoMllService:
             SC.K_TTVT: ttvt,
 
             SC.K_TRANG_THAI_HDONG: xg_item_dict.get(SC.K_TRANG_THAI_HDONG, "N/A"),
-            SC.K_MA_CSHT: xg_item_dict.get(SC.K_MA_CSHT, "N/A"),
-            SC.K_TEN_HE_THONG: xg_item_dict.get(SC.K_TEN_TREN_HE_THONG, "N/A"),
+            SC.K_MA_CSHT: ma_csht,
+            SC.K_TEN_HE_THONG: xg_item_dict.get(SC.K_TEN_HE_THONG, "N/A"),
             SC.K_TEN_QUAN_LY: xg_item_dict.get(SC.K_TEN_QUAN_LY, "N/A"),
 
             SC.K_TRTHAI_DAT_MNO: xg_item_dict.get(SC.K_TRTHAI_DAT_MNO, "N/A"),
@@ -254,7 +257,13 @@ class BcCbaoMllService:
             SC.K_SERVICE_IP_GW: xg_item_dict.get(SC.K_SERVICE_IP_GW, ""),
             SC.K_SERVICE_VLAN: xg_item_dict.get(SC.K_SERVICE_VLAN, ""),
             SC.K_OAM_VLAN: xg_item_dict.get(SC.K_OAM_VLAN, ""),
+
+            SC.K_MORAN: xg_item_dict.get(SC.K_MORAN, "N/A"),
         }
+
+        item[SC.K_PHAN_LOAI_TRAM] = self._csht_ccl_service.csht_mdsd_items_ma_csht_dict\
+            .get(ma_csht, {})\
+            .get(SC.K_LOAI_NHA_TRAM, "")
 
         return item
 
@@ -274,7 +283,8 @@ class BcCbaoMllService:
             for item in bts_xg_items_list_latest:
                 ttvt = ""
                 ttvt_lower = ""
-                
+
+                site_bts: str = ""                
 
                 try:
                     ttvt = str(
@@ -283,11 +293,11 @@ class BcCbaoMllService:
                                 )
                     ttvt_lower = ttvt.strip().lower()
 
-                    site: str = self._tht_ttvt_maker.ttvt_dict\
+                    site_bts = self._tht_ttvt_maker.ttvt_dict\
                         [ttvt_lower][SC.K_SITE1]
                     if self._site.lower() == ST.Site.ALL_SITE.value:
                         pass
-                    elif self._site.lower() not in str(site).lower():
+                    elif self._site.lower() not in str(site_bts).lower():
                         continue
 
                 except KeyError as e:
@@ -302,15 +312,52 @@ class BcCbaoMllService:
 
                 self._bts_counter_by_ttvt_dict[ttvt_lower][he_thong] += 1
 
-                if he_thong == T.HeThong._5G.value:
-                    bang_tan = item[SC.K_BG_TAN]
-                    match str(bang_tan).strip().lower():
-                        case "nr3700":
-                            self._bts_counter_by_ttvt_dict[ttvt_lower]["nr3700"] +=1
-                        case "nr700":
-                            self._bts_counter_by_ttvt_dict[ttvt_lower]["nr700"] +=1
-                        case _:
-                            self._bts_counter_by_ttvt_dict[ttvt_lower]["nrkxd"] +=1
+                moran = str(item.get(SC.K_MORAN, "")).strip().lower().replace(" ", "")
+
+                match he_thong:
+                    case T.HeThong._3G.value:
+                        if "mbfhost" in moran:
+                            match site_bts:
+                                case ST.Site.DONG.value:
+                                    self._bts_counter_by_ttvt_dict[ttvt_lower]["3g_moran_dong"] += 1
+                                case ST.Site.TAY.value:
+                                    self._bts_counter_by_ttvt_dict[ttvt_lower]["3g_moran_tay"] += 1
+                                case _:
+                                    self._bts_counter_by_ttvt_dict[ttvt_lower]["3g_moran_kxd"] += 1
+                    case T.HeThong._4G.value:
+                        if "mbfhost" in moran:
+                            match site_bts:
+                                case ST.Site.DONG.value:
+                                    self._bts_counter_by_ttvt_dict[ttvt_lower]["4g_moran_dong"] += 1
+                                case ST.Site.TAY.value:
+                                    self._bts_counter_by_ttvt_dict[ttvt_lower]["4g_moran_tay"] += 1
+                                case _:
+                                    self._bts_counter_by_ttvt_dict[ttvt_lower]["4g_moran_kxd"] += 1
+                    case T.HeThong._5G.value:
+                        if "mbfhost" in moran:
+                            match site_bts:
+                                case ST.Site.DONG.value:
+                                    self._bts_counter_by_ttvt_dict[ttvt_lower]["5g_moran_dong"] += 1
+                                case ST.Site.TAY.value:
+                                    self._bts_counter_by_ttvt_dict[ttvt_lower]["5g_moran_tay"] += 1
+                                case _:
+                                    self._bts_counter_by_ttvt_dict[ttvt_lower]["5g_moran_kxd"] += 1
+                        #
+                        bang_tan = str(item.get(SC.K_BG_TAN, "").strip().lower())
+
+                        if "nr700" in bang_tan and "nr3700" in bang_tan:
+                            self._bts_counter_by_ttvt_dict[ttvt_lower]["nr3700_nr700"] += 1
+                            continue
+
+                        match bang_tan:
+                            case "nr3700":
+                                self._bts_counter_by_ttvt_dict[ttvt_lower]["nr3700"] +=1
+                            case "nr700":
+                                self._bts_counter_by_ttvt_dict[ttvt_lower]["nr700"] +=1
+                            case "":
+                                self._bts_counter_by_ttvt_dict[ttvt_lower]["nrtrong"] +=1
+                            case _:
+                                self._bts_counter_by_ttvt_dict[ttvt_lower]["nrkxd"] +=1
 
         for he_thong in [T.HeThong._3G.value, T.HeThong._4G.value, T.HeThong._5G.value]:
             self._data_tghop_bts_xg_dict[he_thong].sort(
@@ -367,7 +414,8 @@ class BcCbaoMllService:
             item[SC.K_4G] = self._bts_counter_by_ttvt_dict[x][T.HeThong._4G.value]
             item[SC.K_5G] = self._bts_counter_by_ttvt_dict[x][T.HeThong._5G.value]
 
-        self._data_tghop_bts_list.append(item)
+        if item[SC.K_3G] > 0 or item[SC.K_4G] > 0 or item[SC.K_5G] > 0:
+            self._data_tghop_bts_list.append(item)
 
         # row tong
         item = {
@@ -511,10 +559,10 @@ class BcCbaoMllService:
 
         try:
             item[SC.K_UI_TEN_TRAM] = self._bts_all_items_ten_tren_hthong_dict\
-                [(rp_al_item_dict[SC.K_TEN_TREN_HE_THONG_COMPACT], rp_al_item_dict[SC.K_HE_THONG])]\
+                [(rp_al_item_dict[SC.K_TEN_HE_THONG_COMPACT], rp_al_item_dict[SC.K_HE_THONG])]\
                 [SC.K_TEN_QUAN_LY]
             item[SC.K_CSHT] = self._bts_all_items_ten_tren_hthong_dict\
-                [(rp_al_item_dict[SC.K_TEN_TREN_HE_THONG_COMPACT], rp_al_item_dict[SC.K_HE_THONG])]\
+                [(rp_al_item_dict[SC.K_TEN_HE_THONG_COMPACT], rp_al_item_dict[SC.K_HE_THONG])]\
                 [SC.K_MA_CSHT]
         except KeyError as e:
             msg = f'{SC.K_UI_MSG_KTTHAY_NE}'
@@ -812,10 +860,10 @@ class BcCbaoMllService:
 
         try:
             item[SC.K_UI_TEN_TRAM] = self._bts_all_items_ten_tren_hthong_dict\
-                [(rp_al_item_dict[SC.K_TEN_TREN_HE_THONG_COMPACT], rp_al_item_dict[SC.K_HE_THONG])]\
+                [(rp_al_item_dict[SC.K_TEN_HE_THONG_COMPACT], rp_al_item_dict[SC.K_HE_THONG])]\
                 [SC.K_TEN_QUAN_LY]
             item[SC.K_CSHT] = self._bts_all_items_ten_tren_hthong_dict\
-                [(rp_al_item_dict[SC.K_TEN_TREN_HE_THONG_COMPACT], rp_al_item_dict[SC.K_HE_THONG])]\
+                [(rp_al_item_dict[SC.K_TEN_HE_THONG_COMPACT], rp_al_item_dict[SC.K_HE_THONG])]\
                 [SC.K_MA_CSHT]
         except KeyError as e:
             msg = f'{SC.K_UI_MSG_KTTHAY_NE}'
@@ -929,7 +977,8 @@ class BcCbaoMllService:
 
         try:
             item[SC.K_UI_MA_CSHT] = self._bts_all_items_ten_tren_hthong_dict\
-                [rp_al_item_dict[SC.K_TEN_TREN_HE_THONG_COMPACT]][SC.K_MA_CSHT]
+                [(rp_al_item_dict[SC.K_TEN_HE_THONG_COMPACT], rp_al_item_dict[SC.K_HE_THONG])]\
+                [SC.K_MA_CSHT]
         except KeyError as e:
             msg = f'{SC.K_UI_MSG_KTTHAY_NE}'
             if self._ui_set_error_callback: self._ui_set_error_callback(
@@ -999,11 +1048,11 @@ class BcCbaoMllService:
 
         #
         for ma_tram, rp_al_item_list in rp_al_bts_mll_ma_tram_dict.items():
-            ne_mll_set = set([item[SC.K_TEN_TREN_HE_THONG_COMPACT] for item in rp_al_item_list])
+            ne_mll_set = set([item[SC.K_TEN_HE_THONG_COMPACT] for item in rp_al_item_list])
 
             item_all_list = self._bts_xg_ma_tram_dict.get(ma_tram, [])
             ne_all_set = set(
-                [item[SC.K_TEN_TREN_HE_THONG_COMPACT] for item in item_all_list]
+                [item[SC.K_TEN_HE_THONG_COMPACT] for item in item_all_list]
             )
 
             if (ne_all_set == ne_mll_set) or (ne_all_set.issubset(ne_mll_set)):
@@ -1125,24 +1174,147 @@ class BcCbaoMllService:
 
         self._make_thgke_tghop()
 
-        nr3700 = sum(
-            values.get("nr3700", 0)
-            for values in self._bts_counter_by_ttvt_dict.values()
-        )
-        nr700 = sum(
-            values.get("nr700", 0)
-            for values in self._bts_counter_by_ttvt_dict.values()
-        )
-        nrkxd =  sum(
-            values.get("nrkxd", 0)
-            for values in self._bts_counter_by_ttvt_dict.values()
-        )
+        nr700 = 0
+        nr3700 = 0
+        nr3700_nr700 = 0
+        nrtrong = 0
+        nrkxd = 0
+
+        _3g_moran_dong = 0
+        _3g_moran_tay = 0
+        _3g_moran_kxd = 0
+
+        _4g_moran_dong = 0
+        _4g_moran_tay = 0
+        _4g_moran_kxd = 0
+
+        _5g_moran_dong = 0
+        _5g_moran_tay = 0
+        _5g_moran_kxd = 0
+            
+        for values in self._bts_counter_by_ttvt_dict.values():
+            nr700 += values.get("nr700", 0)
+            nr3700 += values.get("nr3700", 0)
+            nr3700_nr700 += values.get("nr3700_nr700", 0)
+            nrtrong += values.get("nrtrong", 0)
+            nrkxd += values.get("nrkxd", 0)
+
+            _3g_moran_dong += values.get("3g_moran_dong", 0)
+            _3g_moran_tay += values.get("3g_moran_tay", 0)
+            _3g_moran_kxd += values.get("3g_moran_kxd", 0)
+
+            _4g_moran_dong += values.get("4g_moran_dong", 0)
+            _4g_moran_tay += values.get("4g_moran_tay", 0)
+            _4g_moran_kxd += values.get("4g_moran_kxd", 0)
+
+            _5g_moran_dong += values.get("5g_moran_dong", 0)
+            _5g_moran_tay += values.get("5g_moran_tay", 0)
+            _5g_moran_kxd += values.get("5g_moran_kxd", 0)
 
         ghi_chu: str = (
-            f'5G Băng tần 3700: {nr3700}\n'
-            f'5G Băng tần 700: {nr700}\n'
-            f'5G Băng tần "Trống": {nrkxd}\n'
+            f'5G Băng tần 700: {nr700}'
+            f'\n5G Băng tần 3700: {nr3700}'
+            f'\n5G Băng tần 3700,700: {nr3700_nr700}'
         )
+
+        if nrtrong > 0:
+            ghi_chu += f'\n5G Băng tần "Trống": {nrtrong}'
+
+        if nrkxd > 0:
+            ghi_chu += f'\n5G Băng tần "KXĐ": {nrkxd}'
+
+        ghi_chu += (
+            f'\n'
+        )
+
+        # Moran 3g
+        match self._site.lower():
+            case ST.Site.ALL_SITE.value:
+                ghi_chu += (
+                    f'\n3G Moran site Đông: {_3g_moran_dong}'
+                    f'\n3G Moran site Tây: {_3g_moran_tay}'
+                )
+                if _3g_moran_kxd > 0:
+                    ghi_chu += f'\n3G Moran site KXĐ: {_3g_moran_kxd}'
+
+                ghi_chu += (
+                    f'\n'
+                )
+
+                # Moran 4g
+                ghi_chu += (
+                    f'\n4G Moran site Đông: {_4g_moran_dong}'
+                    f'\n4G Moran site Tây: {_4g_moran_tay}'
+                )
+                if _4g_moran_kxd > 0:
+                    ghi_chu += f'\n4G Moran site KXĐ: {_4g_moran_kxd}'
+
+                ghi_chu += (
+                    f'\n'
+                )
+
+                # Moran 5g
+                ghi_chu += (
+                    f'\n5G Moran site Đông: {_5g_moran_dong}'
+                    f'\n5G Moran site Tây: {_5g_moran_tay}'
+                )
+                if _5g_moran_kxd > 0:
+                    ghi_chu += f'\n5G Moran site KXĐ: {_5g_moran_kxd}'
+
+            case ST.Site.DONG.value:
+                ghi_chu += (
+                    f'\n3G Moran site Đông: {_3g_moran_dong}'
+                )
+                if _3g_moran_kxd > 0:
+                    ghi_chu += f'\n3G Moran site KXĐ: {_3g_moran_kxd}'
+
+                ghi_chu += (
+                    f'\n'
+                )
+
+                ghi_chu += (
+                    f'\n4G Moran site Đông: {_4g_moran_dong}'
+                )
+                if _4g_moran_kxd > 0:
+                    ghi_chu += f'\n4G Moran site KXĐ: {_4g_moran_kxd}'
+
+                ghi_chu += (
+                    f'\n'
+                )
+
+                ghi_chu += (
+                    f'\n5G Moran site Đông: {_5g_moran_dong}'
+                )
+                if _5g_moran_kxd > 0:
+                    ghi_chu += f'\n5G Moran site KXĐ: {_5g_moran_kxd}'
+
+            case ST.Site.TAY.value:
+                ghi_chu += (
+                    f'\n3G Moran site Tây: {_3g_moran_tay}'
+                )
+                if _3g_moran_kxd > 0:
+                    ghi_chu += f'\n3G Moran site KXĐ: {_3g_moran_kxd}'
+
+                ghi_chu += (
+                    f'\n'
+                )
+
+                ghi_chu += (
+                    f'\n4G Moran site Tây: {_4g_moran_tay}'
+                )
+                if _4g_moran_kxd > 0:
+                    ghi_chu += f'\n4G Moran site KXĐ: {_4g_moran_kxd}'
+
+                ghi_chu += (
+                    f'\n'
+                )
+
+                ghi_chu += (
+                    f'\n5G Moran site Tây: {_5g_moran_tay}'
+                )
+                if _5g_moran_kxd > 0:
+                    ghi_chu += f'\n5G Moran site KXĐ: {_5g_moran_kxd}'
+
 
         ret_path = writer.write_excel_tghop_bts(
             self._data_tghop_bts_xg_dict,
@@ -2012,6 +2184,10 @@ class ExcelBcCbaoMllWriter:
                 SC.K_NGAY_DUYET,
                 SC.K_SERVICE_IP,
                 SC.K_OAM_IP,
+
+                SC.K_MORAN,
+
+                SC.K_PHAN_LOAI_TRAM,
             ]
         else:
             HEADER = [
@@ -2033,6 +2209,10 @@ class ExcelBcCbaoMllWriter:
                 SC.K_SERVICE_IP_GW,
                 SC.K_SERVICE_VLAN,
                 SC.K_OAM_VLAN,
+
+                SC.K_MORAN,
+
+                SC.K_PHAN_LOAI_TRAM,
             ]
 
         for row_idx, item in enumerate(data_list, start=2):
@@ -2079,6 +2259,10 @@ class ExcelBcCbaoMllWriter:
                     value=value
                 )
                 cell.border = T.EX_FORMAT_THIN_BORDER
+                cell.alignment = Alignment(
+                    # horizontal="center",
+                    vertical="center"
+                )
                 cells.append(cell)
 
                 value_lower = str(value).lower()
@@ -2119,7 +2303,7 @@ class ExcelBcCbaoMllWriter:
 
         # Center + Wrap Text
         cell.alignment = Alignment(
-            horizontal="center",
+            # horizontal="center",
             vertical="center",
             wrap_text=True
         )
@@ -2133,6 +2317,12 @@ class ExcelBcCbaoMllWriter:
         ):
             for cell in row:
                 cell.border = T.EX_FORMAT_THIN_BORDER
+
+
+        #
+        ROW_HEIGHT = 30  # height in points
+        for r in range(2, last_row_idx + 1):
+            ws.row_dimensions[r].height = ROW_HEIGHT
 
     def write_excel_tghop_bts(
                             self,

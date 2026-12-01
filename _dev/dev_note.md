@@ -9,18 +9,15 @@ Vd: chọn tìm "Tất cả", ký tự tìm: "a", thì sẽ tìm trên các trư
 - export theo option checkbox
 
 BTS
-- DS Cảnh báo : 1 trạm thì các mã lỗi dồn thành 1 dòng theo thứ tự: Không tìm thấy NE trên RIMS, FMS chưa có phân loại trạm hoặc NE chưa gán CSHT trên RIMS, FMS chưa có phân loại trạm
+- Thêm Đầu ra
 
 CELL
-- remove 2G branch Stable
 
-Megawan
-- complete each feature
-- chuyển sang web base
-- hoàn thiện chi tiết
+
 
 Release DB note:
-
+- đổi tên cột ten_he_thong 345 G CELL BTS
+- BTS refactor cột size, thêm cột
 
 #
 py -3.13 --version

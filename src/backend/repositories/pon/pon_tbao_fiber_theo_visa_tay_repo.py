@@ -1,6 +1,6 @@
 from typing import List
 
-from backend.models.pon.pon_tbao_fiber_theo_visa_tay_md import TbaoFiberVisaTayMd
+from backend.models.pon.pon_tbao_fiber_theo_visa_tay import TbaoFiberVisaTayMd
 from backend.repositories.base_repo import BaseRepository
 from backend.repositories.base_service import BaseService
 from backend.util.ex_handle_util import ExcelHandleUtil

@@ -47,11 +47,11 @@ class DbUpdate:
 
             #
             case SC.K_EXCEL_NODEB3G_KEY:
-                ExcelNodeb3gService().update_db()
+                ExcelNodeb3gService().import_from_excel()
             case SC.K_EXCEL_ENODEB4G_KEY:
-                ExcelEnodeb4gService().update_db()
+                ExcelEnodeb4gService().import_from_excel()
             case SC.K_EXCEL_GNODEB5G_KEY:
-                ExcelGnodeb5gService().update_db()
+                ExcelGnodeb5gService().import_from_excel()
             case SC.K_EXCEL_DMOI_QLY_CSHT_KEY | SC.K_EXCEL_DMOI_QLY_CSHT_KEY_1:
                 ExcelDmoiQlyCshtService().update_db()
 

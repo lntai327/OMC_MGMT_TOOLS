@@ -18,7 +18,7 @@ class ThbiAccessMd(Base):
     ten_he_thong = Column(Unicode(100), nullable=False)
     chuc_nang = Column(Unicode(100))
     ip: Column[str] = Column(Unicode(100))
-    dong = Column(Unicode(100))
+    dong: Column[str] = Column(Unicode(100))
 
     def __repr__(self) -> str:
         return f"<ThbiAccessMd(id={self.id}, ten_he_thong={self.ten_he_thong!r})>"

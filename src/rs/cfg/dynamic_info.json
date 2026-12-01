@@ -1,14 +1,14 @@
 {
   "db_cf": {
-    "variant": "sql_server_dev",
-    "sql_server": {
+    "variant": "omc_server_140",
+    "omc_server_140": {
       "server": "10.53.67.140\\SQLEXPRESS",
       "db": "omc_mgmt_desktop",
       "username": "readwrite"
     },
     "sql_server_dev": {
       "server": "DESKTOP-AHIHI",
-      "db": "omc_rpt_test",
+      "db": "omc_mgmt_desktop",
       "username": "readwrite"
     }
   },
@@ -16,21 +16,21 @@
     "keyring_service_name": "omc_report_tool"
   },
   "screen_input": {
-    "rp_type": "TGHOP_BTS",
+    "rp_type": "BC_CBAO_MLL",
     "site": "all_site",
     "title": "BÁO CÁO CELL MẤT LIÊN LẠC",
     "src_data": "(Nguồn số liệu FMS: ...)",
-    "output_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\tuan_43\\Tuan45_131126_131126_2Site",
-    "rp_time_type": "Tuần",
-    "rp_time": "45",
-    "rp_time_from": "13/11/2026",
-    "rp_time_to": "13/11/2026",
-    "rp_time_compare": "43",
+    "output_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\csdl0112\\Thang12_2026_2Site",
+    "rp_time_type": "Tháng",
+    "rp_time": "12",
+    "rp_time_from": "04/12/2026",
+    "rp_time_to": "04/12/2026",
+    "rp_time_compare": "11",
     "rp_time_compare_number": "4",
     "rp_year_compare": "2026",
-    "rp_time_from_cp": "23/10/2026",
-    "rp_time_to_cp": "29/10/2026",
-    "rp_date": "13/11/2026",
+    "rp_time_from_cp": "01/11/2026",
+    "rp_time_to_cp": "30/11/2026",
+    "rp_date": "04/12/2026",
     "rp_time_cpare": "(Nguồn số liệu FMS: ...)",
     "tgian_cb": "5",
     "save_bc_thop_to_db": "0",
@@ -40,9 +40,9 @@
   },
   "excel_rp_alarm": {
     "select": "0",
-    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\tuan_43\\ReportAlarm-01-11-2026-09-15-05.xlsx",
+    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\csdl0112\\ReportAlarm-01-12-2026-09-31-07.xlsx",
     "key": "ReportAlarm",
-    "name": "ReportAlarm-01-11-2026-09-15-05.xlsx",
+    "name": "ReportAlarm-01-12-2026-09-31-07.xlsx",
     "require_sheet": {
       "sheet_data": {
         "key": "DATA",
@@ -54,37 +54,43 @@
   },
   "excel_cell_3g": {
     "select": "0",
-    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_cell_mll\\Tháng 8\\CELL_3G01082026_225222.xlsx",
-    "key": "CELL_3G",
-    "name": "CELL_3G01082026_225222.xlsx",
+    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_cell_mll\\new_csdl_thg11\\cell_3g_20261119.xlsx",
+    "key": "cell_3g",
+    "name": "cell_3g_20261119.xlsx",
     "require_sheet": {
       "sheet_cell3g": {
-        "key": "CELL_3G",
-        "name": "CELL_3G01082026_225222"
+        "key": "Data",
+        "name": [
+          "Data"
+        ]
       }
     }
   },
   "excel_cell_4g": {
     "select": "0",
-    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_cell_mll\\Tháng 8\\CELL_4G01082026_225334.xlsx",
-    "key": "CELL_4G",
-    "name": "CELL_4G01082026_225334.xlsx",
+    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_cell_mll\\new_csdl_thg11\\cell_4g_20261119.xlsx",
+    "key": "cell_4g",
+    "name": "cell_4g_20261119.xlsx",
     "require_sheet": {
       "sheet_cell4g": {
-        "key": "CELL_4G",
-        "name": "CELL_4G01082026_225334"
+        "key": "Data",
+        "name": [
+          "Data"
+        ]
       }
     }
   },
   "excel_cell_5g": {
     "select": "0",
-    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_cell_mll\\Tháng 8\\CELL5G01082026_225425.xlsx",
-    "key": "CELL5G",
-    "name": "CELL5G01082026_225425.xlsx",
+    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_cell_mll\\new_csdl_thg11\\cell5g_20261119.xlsx",
+    "key": "cell5g",
+    "name": "cell5g_20261119.xlsx",
     "require_sheet": {
       "sheet_cell5g": {
-        "key": "CELL5G",
-        "name": "CELL5G01082026_225425"
+        "key": "Data",
+        "name": [
+          "Data"
+        ]
       }
     }
   },
@@ -116,9 +122,9 @@
   },
   "excel_nodeb_3g": {
     "select": "0",
-    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\061126-121126\\export_site_3g_20261112.xlsx",
+    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\csdl0112\\export_site_3g_20261201.xlsx",
     "key": "site_3g",
-    "name": "export_site_3g_20261112.xlsx",
+    "name": "export_site_3g_20261201.xlsx",
     "require_sheet": {
       "sheet_nodeb_3g": {
         "key": "Data",
@@ -130,9 +136,9 @@
   },
   "excel_enodeb_4g": {
     "select": "0",
-    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\061126-121126\\export_site_4g_20261112.xlsx",
+    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\csdl0112\\export_site_4g_20261201.xlsx",
     "key": "site_4g",
-    "name": "export_site_4g_20261112.xlsx",
+    "name": "export_site_4g_20261201.xlsx",
     "require_sheet": {
       "sheet_enodeb_4g": {
         "key": "Data",
@@ -144,9 +150,9 @@
   },
   "excel_gnodeb_5g": {
     "select": "0",
-    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\061126-121126\\export_site_5g_20261112.xlsx",
+    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\csdl0112\\export_site_5g_20261201.xlsx",
     "key": "site_5g",
-    "name": "export_site_5g_20261112.xlsx",
+    "name": "export_site_5g_20261201.xlsx",
     "require_sheet": {
       "sheet_gnodeb_5g": {
         "key": "Data",
@@ -186,9 +192,9 @@
   },
   "excel_bc_cell_mll_cpare": {
     "select": "0",
-    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_cell_mll\\Tháng 8\\131126_all_site_090546\\Báo cáo Cell mất liên lạc_090546_13112026.xlsx",
+    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_cell_mll\\new_csdl_thg11\\201126_all_site_104243_verified\\Báo cáo Cell mất liên lạc_104243_20112026.xlsx",
     "key": "",
-    "name": "Báo cáo Cell mất liên lạc_090546_13112026.xlsx",
+    "name": "Báo cáo Cell mất liên lạc_104243_20112026.xlsx",
     "require_sheet": {
       "sheet_bc_tg_hop": {
         "key": "BÁO CÁO TỔNG HỢP",
@@ -200,7 +206,7 @@
   },
   "excel_bc_cpare": {
     "select": "0",
-    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\tuan_43\\Tuan44_131126_131126_2Site\\BC MLL_NCLR_Tuan44_2Site_090842.xlsx",
+    "select_path": "C:\\_a_volumn\\vnpt\\a_vnpt_project\\doc\\bc_bts_doc\\csdl0112\\Tuan45_011226_011226_2Site\\BC MLL_NCLR_Tuan45_2Site_175455.xlsx",
     "key": "",
     "require_sheet": {
       "sheet_bc_tg_hop": {

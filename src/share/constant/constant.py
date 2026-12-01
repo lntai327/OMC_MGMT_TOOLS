@@ -23,7 +23,6 @@ K_UI_DIA_CHI_CSHT = "Địa chỉ CSHT"
 K_UI_DON_VI_QUAN_LY = "ĐƠN VỊ QUẢN LÝ"
 K_UI_DSACH_LOI = "Danh Sách Lỗi"
 K_UI_ERROR = "LỖI"
-K_UI_ERROR = "LỖI"
 K_UI_EXPORT_EXCEL = "Xuất Excel"
 K_UI_GHI_CHU = "Ghi chú"
 K_UI_HE_THONG = "HỆ THỐNG"
@@ -116,18 +115,14 @@ K_UI_VNP_GHI_CHU1 = "VNP - Ghi chú"
 K_UI_VTRI_CELL_SO_VOI_VTRI_DAT_BBU = "Vị trí cell so với vị trí đặt BBU"
 
 ############################################################
-K_TABLE_BC_BTS_MLL_TGHOP = 'bc_bts_mll_db_tghop'
-K_TABLE_BC_BTS_MLL_TGHOP_DA_LOAI_TRU = 'bc_bts_mll_db_tghop_da_loai_tru'
 K_TABLE_CELL3G = 'bc_cell_mll_db_cell_3g'
 K_TABLE_CELL4G = 'bc_cell_mll_db_cell_4g'
 K_TABLE_CELL5G = 'bc_cell_mll_db_cell_5g'
-K_TABLE_CSHT_CCL = 'common_db_csht_ccl'
-K_TABLE_DMOI_QLY_CSHT = 'bc_bts_db_dmoi_qly_csht'
-K_TABLE_DMOI_QLY_CSHT_1 = 'bc_bts_db_dmoi_qly_csht_1'
-K_TABLE_ENODEB4G = 'bc_bts_db_enodeb_4g'
-K_TABLE_GNODEB5G = 'bc_bts_db_gnodeb_5g'
-K_TABLE_NG_NHAN = 'cf_bc_bts_ng_nhan_mll'
-K_TABLE_NODEB3G = 'bc_bts_db_nodeb_3g'
+K_TABLE_BC_BTS_MLL_TGHOP = 'bts_mll_tghop'
+K_TABLE_BC_BTS_MLL_TGHOP_DA_LOAI_TRU = 'bts_mll_tghop_da_loai_tru'
+K_TABLE_DMOI_QLY_CSHT = 'bts_dmoi_qly_csht'
+K_TABLE_DMOI_QLY_CSHT_1 = 'bts_dmoi_qly_csht_1'
+K_TABLE_NG_NHAN = 'cf_bts_ng_nhan_mll'
 K_TABLE_TTVT = 'cf_db_ttvt'
 
 ############################################################
@@ -339,8 +334,7 @@ K_TEN_LOAI_NE = "ten_loai_ne"
 K_TEN_NE = "ten_ne"
 K_TEN_ONU = "ten_onu"
 K_TEN_QUAN_LY = "ten_qly"
-K_TEN_TREN_HE_THONG = "ten_tren_hthong"
-K_TEN_TREN_HE_THONG_COMPACT = "ten_tren_hthong_compact"
+K_TEN_HE_THONG_COMPACT = "ten_hthong_compact"
 K_TEN_TTVT_TRAM_VT_NETX = "ten_ttvt_tram_vthong_netx"
 K_TG_CBAO = "tg_cbao"
 K_TG_CLR = "tg_clr"
@@ -437,3 +431,5 @@ K_5G = "5g"
 K_UI_FUNCTION = "Chức năng"
 
 K_KXD = "KXĐ"
+
+K_MORAN = "moran"

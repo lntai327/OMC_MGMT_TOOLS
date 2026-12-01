@@ -104,6 +104,7 @@ EXCEL_STRUCT_INFO = {
           "Trạng thái hoạt động", "Mã CSHT", "Tên trên hệ thống", "Tên quản lý",
           "Trạng thái đặt máy nổ", "Loại trạm",
           "Băng tần",	"Ngày kiểm duyệt", "Service IP", "OAM IP",
+          "Loại MORAN",
         ]
       }
     },
@@ -118,6 +119,7 @@ EXCEL_STRUCT_INFO = {
           "Trạng thái hoạt động", "Mã CSHT", "Tên trên hệ thống", "Tên quản lý",
           "Trạng thái đặt máy nổ", "Loại trạm",
           "Băng tần",	"Ngày kiểm duyệt", "Service IP", "OAM IP",
+          "Loại MORAN",
         ]
       }
     },
@@ -133,6 +135,7 @@ EXCEL_STRUCT_INFO = {
           "Loại trạm",
           "Băng tần",	"Ngày kiểm duyệt", "Service IP", "OAM IP",
           "IP GW OAM 5G", "SERVICE_IP_GW", "5G service VLAN",	"OAM_VLAN",
+          "Loại MORAN",
         ]
       }
     },

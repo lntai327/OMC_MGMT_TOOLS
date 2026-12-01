@@ -1,6 +1,6 @@
 from typing import List
 
-from backend.models.pon.pon_ds_tbao_xgspon_tay_md import DsTbaoXgsponTayMd
+from backend.models.pon.pon_ds_tbao_xgspon_tay import DsTbaoXgsponTayMd
 from backend.repositories.base_repo import BaseRepository
 from backend.repositories.base_service import BaseService
 from share.constant import constant as SC

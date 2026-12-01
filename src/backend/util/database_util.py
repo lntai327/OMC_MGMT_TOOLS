@@ -37,10 +37,8 @@ class DatabaseAdapter(ABC):
         id_key_list = []
 
         match table_name:
-            case SC.K_TABLE_CELL3G | SC.K_TABLE_CELL4G | SC.K_TABLE_CELL5G | \
-                    SC.K_TABLE_NODEB3G | SC.K_TABLE_ENODEB4G | \
-                    SC.K_TABLE_GNODEB5G:
-                id_key_list.append(SC.K_TEN_TREN_HE_THONG)
+            case SC.K_TABLE_CELL3G | SC.K_TABLE_CELL4G | SC.K_TABLE_CELL5G:
+                id_key_list.append(SC.K_TEN_HE_THONG)
             case SC.K_TABLE_BC_BTS_MLL_TGHOP | SC.K_TABLE_BC_BTS_MLL_TGHOP_DA_LOAI_TRU:
                 id_key_list = [SC.K_TTVT, SC.K_HE_THONG, SC.K_NAM,
                                SC.K_RP_TIME_TYPE, SC.K_RP_TIME]

@@ -133,7 +133,7 @@ class ExcelReportAlarmService():
 
         cellxg_item_ten_tren_he_thong_dict = {}
         for item in cellxg_item_list_all:
-            key = item[SC.K_TEN_TREN_HE_THONG]
+            key = item[SC.K_TEN_HE_THONG]
             cellxg_item_ten_tren_he_thong_dict[key] = item
 
         report_alarm_item_set = set()

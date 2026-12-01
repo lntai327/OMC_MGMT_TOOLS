@@ -1,7 +1,7 @@
 from typing import List
 from collections import defaultdict
 
-from backend.models.pon.pon_ds_tbao_xgspon_dong_md import DsTbaoXgsponDongMd
+from backend.models.pon.pon_ds_tbao_xgspon_dong import DsTbaoXgsponDongMd
 from backend.repositories.base_repo import BaseRepository
 from backend.repositories.base_service import BaseService
 from backend.repositories.pon.pon_ds_tbao_xgspon_tay_repo import DsTbaoXgsponTayService

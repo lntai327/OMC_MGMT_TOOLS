@@ -173,17 +173,17 @@ class ExcelRpAlarmCbaoMllService():
         self._bts_all_items_ten_tren_hthong_dict = {}
         for item in self._gnodeb5g_sheet_maker.gnodeb5g_items_list_all:
             self._bts_all_items_ten_tren_hthong_dict[
-                (item[SC.K_TEN_TREN_HE_THONG_COMPACT], T.HeThong._5G.value)
+                (item[SC.K_TEN_HE_THONG_COMPACT], T.HeThong._5G.value)
             ] = item
 
         for item in self._enodeb4g_sheet_maker.enodeb4g_items_list_all:
             self._bts_all_items_ten_tren_hthong_dict[
-                (item[SC.K_TEN_TREN_HE_THONG_COMPACT], T.HeThong._4G.value)
+                (item[SC.K_TEN_HE_THONG_COMPACT], T.HeThong._4G.value)
             ] = item
 
         for item in self._nodeb3g_sheet_maker.nodeb3g_items_list_all:
             self._bts_all_items_ten_tren_hthong_dict[
-                (item[SC.K_TEN_TREN_HE_THONG_COMPACT], T.HeThong._3G.value)
+                (item[SC.K_TEN_HE_THONG_COMPACT], T.HeThong._3G.value)
             ] = item
 
         self._normalize()
@@ -306,8 +306,8 @@ class ExcelRpAlarmCbaoMllService():
                     item[SC.K_HE_THONG] = T.HeThong._3G.value
             #
             ten_hthong = str(item[SC.K_TEN_NE])
-            item[SC.K_TEN_TREN_HE_THONG_COMPACT] = (
-                ten_hthong[2:].replace("-", "")
+            item[SC.K_TEN_HE_THONG_COMPACT] = (
+                ten_hthong[2:].replace("-", "").replace("_", "")
                 if ten_hthong
                 else ""
             )
@@ -361,7 +361,7 @@ class ExcelRpAlarmCbaoMllService():
                 case ST.Site.DONG.value | ST.Site.TAY.value:
                     try:
                         ma_csht = self._bts_all_items_ten_tren_hthong_dict\
-                            [(item[SC.K_TEN_TREN_HE_THONG_COMPACT], item[SC.K_HE_THONG])]\
+                            [(item[SC.K_TEN_HE_THONG_COMPACT], item[SC.K_HE_THONG])]\
                             [SC.K_MA_CSHT]
                         tht = str(self._csht_ccl_service.csht_mdsd_items_ma_csht_dict[ma_csht]\
                             [SC.K_TEN_DVI_QLY]).lower()
