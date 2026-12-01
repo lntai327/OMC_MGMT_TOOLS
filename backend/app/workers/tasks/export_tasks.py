@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 import redis
 from app.core.config import settings
-from app.core.database import get_worker_session
+from app.core.database import get_sys_worker_session, get_worker_session
 from app.core.logging import get_logger
 from app.core.timezone import now_vietnam
 from app.repositories.job_repo import job_repo
@@ -52,7 +52,7 @@ def publish_progress_event(
 async def _run_export(job_id_str: str, filter_dict: dict, file_key: str):
     job_uuid = uuid.UUID(job_id_str)
 
-    async with get_worker_session() as session:
+    async with get_sys_worker_session() as session:
         job = await job_repo.claim_next_pending_job(session, target_job_id=job_uuid)
         if not job:
             logger.warning(f"Could not claim export job {job_id_str}.")
@@ -99,7 +99,7 @@ async def _run_export(job_id_str: str, filter_dict: dict, file_key: str):
         }
 
         # 5. Đánh dấu hoàn tất Job
-        async with get_worker_session() as session:
+        async with get_sys_worker_session() as session:
             await job_repo.complete_job(
                 session,
                 job_uuid,
@@ -114,7 +114,7 @@ async def _run_export(job_id_str: str, filter_dict: dict, file_key: str):
         error_msg = str(e)
         logger.exception(f"Export Job {job_id_str} ({file_key}) failed with error: {error_msg}")
         try:
-            async with get_worker_session() as session:
+            async with get_sys_worker_session() as session:
                 await job_repo.fail_job(session, job_uuid, error_msg)
         except Exception:
             pass

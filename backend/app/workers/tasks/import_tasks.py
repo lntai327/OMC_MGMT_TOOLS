@@ -6,7 +6,7 @@ import redis
 from sqlalchemy import inspect
 from app.constant import constant as SC
 from app.core.config import settings
-from app.core.database import get_worker_session
+from app.core.database import get_sys_worker_session, get_worker_session
 from app.core.logging import get_logger
 from app.repositories.job_repo import job_repo
 from app.services.excel_streamer import ExcelStreamer
@@ -121,7 +121,7 @@ async def _run_import_by_action(
 ):
     job_uuid = uuid.UUID(job_id_str)
 
-    async with get_worker_session() as session:
+    async with get_sys_worker_session() as session:
         # 1. Claim job atomically using FOR UPDATE SKIP LOCKED
         job = await job_repo.claim_next_pending_job(session, target_job_id=job_uuid)
         if not job:
@@ -236,7 +236,7 @@ async def _run_import_by_action(
                 ),
             }
 
-            async with get_worker_session() as session:
+            async with get_sys_worker_session() as session:
                 await job_repo.update_progress(session, job_uuid, progress, meta_info)
 
             publish_progress_event(job_id_str, progress, "processing", meta_info)
@@ -253,7 +253,7 @@ async def _run_import_by_action(
                 f"Không đổi: {unchanged_rows}"
             ),
         }
-        async with get_worker_session() as session:
+        async with get_sys_worker_session() as session:
             await job_repo.complete_job(session, job_uuid, result_meta=final_meta)
 
         publish_progress_event(job_id_str, 100, "completed", final_meta)
@@ -267,7 +267,7 @@ async def _run_import_by_action(
         error_msg = str(e)
         logger.exception(f"Job {job_id_str} ({file_key}) failed with error: {error_msg}")
         try:
-            async with get_worker_session() as session:
+            async with get_sys_worker_session() as session:
                 await job_repo.fail_job(session, job_uuid, error_msg)
         except Exception:
             pass
@@ -287,7 +287,7 @@ async def _run_import_sync_by_key(
 ):
     job_uuid = uuid.UUID(job_id_str)
 
-    async with get_worker_session() as session:
+    async with get_sys_worker_session() as session:
         job = await job_repo.claim_next_pending_job(session, target_job_id=job_uuid)
         if not job:
             logger.warning(f"Could not claim job {job_id_str} (already claimed or cancelled).")
@@ -344,7 +344,7 @@ async def _run_import_sync_by_key(
             ),
         }
 
-        async with get_worker_session() as session:
+        async with get_sys_worker_session() as session:
             await job_repo.complete_job(session, job_uuid, result_meta=final_meta)
 
         publish_progress_event(job_id_str, 100, "completed", final_meta)
@@ -357,7 +357,7 @@ async def _run_import_sync_by_key(
         error_msg = str(e)
         logger.exception(f"Job {job_id_str} ({file_key}) failed with error: {error_msg}")
         try:
-            async with get_worker_session() as session:
+            async with get_sys_worker_session() as session:
                 await job_repo.fail_job(session, job_uuid, error_msg)
         except Exception:
             pass

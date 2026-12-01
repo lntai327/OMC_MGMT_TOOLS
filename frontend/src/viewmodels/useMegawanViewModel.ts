@@ -155,6 +155,7 @@ export function useMegawanViewModel(onJobStarted?: (jobId: string, title: string
         onJobStarted(res.job_id, title, () => {
           fetchRecords();
           fetchFieldOptions();
+          setIsImportModalOpen(true);
         });
       }
     } catch (err: any) {

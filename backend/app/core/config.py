@@ -26,6 +26,7 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = os.getenv("DATABASE_URL", "postgresql+asyncpg://postgres:postgres@postgres:5432/omc_mgmt")
+    SYS_DATABASE_URL: str = os.getenv("SYS_DATABASE_URL", "postgresql+asyncpg://postgres:postgres@postgres:5432/sys")
     DB_ECHO: bool = False
     DB_POOL_SIZE: int = 20
     DB_MAX_OVERFLOW: int = 10

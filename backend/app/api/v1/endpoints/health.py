@@ -1,7 +1,7 @@
 import time
 from fastapi import APIRouter
 from sqlalchemy import text
-from app.core.database import db_manager
+from app.core.database import db_manager, sys_db_manager
 from app.core.redis_client import get_async_redis_client
 
 router = APIRouter(prefix="/health", tags=["Health & Diagnostics"])
@@ -13,21 +13,27 @@ async def health_check():
         "status": "healthy",
         "timestamp": time.time(),
         "database": "unknown",
+        "sys_database": "unknown",
         "redis": "unknown",
         "db_latency_ms": None,
+        "sys_db_latency_ms": None,
         "redis_latency_ms": None,
     }
 
-    # Test Database (Non-blocking async)
-    try:
-        t0 = time.time()
-        async with db_manager.engine.connect() as conn:
-            await conn.execute(text("SELECT 1"))
-        health["db_latency_ms"] = round((time.time() - t0) * 1000, 2)
-        health["database"] = "connected"
-    except Exception as e:
-        health["database"] = f"error: {str(e)}"
-        health["status"] = "degraded"
+    # Test Main & System Databases (Non-blocking async)
+    for manager, status_key, latency_key in (
+        (db_manager, "database", "db_latency_ms"),
+        (sys_db_manager, "sys_database", "sys_db_latency_ms"),
+    ):
+        try:
+            t0 = time.time()
+            async with manager.engine.connect() as conn:
+                await conn.execute(text("SELECT 1"))
+            health[latency_key] = round((time.time() - t0) * 1000, 2)
+            health[status_key] = "connected"
+        except Exception as e:
+            health[status_key] = f"error: {str(e)}"
+            health["status"] = "degraded"
 
     # Test Redis (Non-blocking async using shared connection pool)
     try:

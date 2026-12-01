@@ -14,7 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.types import JSON
 from sqlalchemy.orm import Mapped, mapped_column
-from app.models.base import Base, GUID
+from app.models.base import SysBase, GUID
 from app.core.timezone import isoformat_vietnam, now_vietnam
 from app.constant import constant as SC
 from app.constant.type import JobType, JobStatus
@@ -22,7 +22,7 @@ from app.constant.type import JobType, JobStatus
 # Dialect-compatible JSON/JSONB type
 CompatibleJSON = JSON().with_variant(JSONB, "postgresql")
 
-class JobMd(Base):
+class JobMd(SysBase):
     __tablename__ = "jobs"
 
     id: Mapped[uuid.UUID] = mapped_column(

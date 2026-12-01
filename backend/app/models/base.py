@@ -12,6 +12,11 @@ class Base(DeclarativeBase):
     pass
 
 
+class SysBase(DeclarativeBase):
+    """Base declarative class for system database ('sys') models."""
+    pass
+
+
 class GUID(TypeDecorator):
     """Platform-independent GUID/UUID type.
     Uses PostgreSQL's native UUID type, otherwise uses CHAR(36).

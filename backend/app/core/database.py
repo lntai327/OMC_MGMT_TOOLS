@@ -70,8 +70,9 @@ class DatabaseManager:
         await self.engine.dispose()
 
 
-# Global DB instance
+# Global DB instances
 db_manager = DatabaseManager()
+sys_db_manager = DatabaseManager(db_url=os.getenv("SYS_DATABASE_URL") or settings.SYS_DATABASE_URL)
 
 
 from contextlib import asynccontextmanager
@@ -79,9 +80,9 @@ from sqlalchemy.pool import NullPool
 
 
 @asynccontextmanager
-async def get_worker_session():
+async def _worker_session(db_url: str) -> AsyncGenerator[AsyncSession, None]:
     """Provides an isolated async session for Celery workers with NullPool to prevent event-loop conflicts."""
-    engine = create_async_engine(settings.DATABASE_URL, poolclass=NullPool)
+    engine = create_async_engine(db_url, poolclass=NullPool)
     session_factory = async_sessionmaker(
         bind=engine,
         class_=AsyncSession,
@@ -101,15 +102,28 @@ async def get_worker_session():
         await engine.dispose()
 
 
+@asynccontextmanager
+async def get_worker_session():
+    """Provides an isolated async session for the main database in Celery workers."""
+    async with _worker_session(settings.DATABASE_URL) as session:
+        yield session
+
+
+@asynccontextmanager
+async def get_sys_worker_session():
+    """Provides an isolated async session for the system ('sys') database in Celery workers."""
+    async with _worker_session(settings.SYS_DATABASE_URL) as session:
+        yield session
+
+
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    """FastAPI dependency for accessing database sessions."""
-    async with db_manager.session_factory() as session:
-        try:
-            yield session
-            await session.commit()
-        except Exception:
-            await session.rollback()
-            raise
-        finally:
-            await session.close()
+    """FastAPI dependency for accessing main database sessions."""
+    async for session in db_manager.get_session():
+        yield session
+
+
+async def get_sys_db() -> AsyncGenerator[AsyncSession, None]:
+    """FastAPI dependency for accessing system ('sys') database sessions."""
+    async for session in sys_db_manager.get_session():
+        yield session
 

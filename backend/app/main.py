@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api.v1.router import api_v1_router
 from app.core.config import settings
-from app.core.database import db_manager
+from app.core.database import db_manager, sys_db_manager
 from app.core.init_db import init_db
 from app.core.logging import setup_app_logging, get_logger
 
@@ -34,6 +34,7 @@ async def lifespan(app: FastAPI):
     yield
     # Shutdown: Close database connections
     await db_manager.close()
+    await sys_db_manager.close()
 
 
 app = FastAPI(

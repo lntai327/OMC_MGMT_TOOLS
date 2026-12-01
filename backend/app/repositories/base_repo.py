@@ -1,9 +1,9 @@
 from typing import Any, Generic, List, Optional, Type, TypeVar
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.base import Base
+from sqlalchemy.orm import DeclarativeBase
 
-ModelType = TypeVar("ModelType", bound=Base)
+ModelType = TypeVar("ModelType", bound=DeclarativeBase)
 
 
 class BaseRepository(Generic[ModelType]):

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Convenience launcher script for Management Tools Web Application.
 .DESCRIPTION
-    Manages Docker Compose services for development and release modes, separate PostgreSQL persistence stack,
+    Manages Docker Compose services for development and release modes,
     SSL/HTTPS reverse proxy, and database migrations.
 .EXAMPLE
     .\run.ps1 up -Mode dev
@@ -10,7 +10,6 @@
     .\run.ps1 build -Mode release
     .\run.ps1 down
     .\run.ps1 down -All
-    .\run.ps1 postgres up
     .\run.ps1 logs
 #>
 
@@ -63,21 +62,6 @@ function Ensure-DockerNetwork {
     }
 }
 
-function Ensure-PostgresRunning {
-    Ensure-DockerNetwork
-    $pgImage = docker images -q omc-postgres:latest
-    if (-not $pgImage) {
-        Write-Host "Building omc-postgres image..." -ForegroundColor Cyan
-        docker build -f docker/postgres.Dockerfile -t omc-postgres:latest .
-    }
-    $pgState = docker ps --filter "name=^postgres$" --format "{{.Status}}"
-    if (-not $pgState) {
-        Write-Host "Starting independent PostgreSQL persistence stack..." -ForegroundColor Cyan
-        docker compose --env-file .env -f $PostgresCompose up -d
-        Write-Host "PostgreSQL started (Docker volume: omc_postgres_data)" -ForegroundColor Green
-    }
-}
-
 function Get-ComposeFile {
     if ($Mode -eq "release") {
         return $ReleaseCompose
@@ -89,7 +73,6 @@ $CurrentCompose = Get-ComposeFile
 
 switch ($Action) {
     "up" {
-        Ensure-PostgresRunning
         Write-Host "Starting Management Tools ($Mode mode)..." -ForegroundColor Cyan
         docker compose --env-file .env -f $CurrentCompose up -d
         
@@ -104,7 +87,6 @@ switch ($Action) {
         if ($Mode -eq "dev") {
             Write-Host " Direct Vite Dev      : http://localhost:3000" -ForegroundColor Gray
         }
-        Write-Host " PostgreSQL (Host)    : localhost:5432 (Docker volume: omc_postgres_data)" -ForegroundColor Gray
         Write-Host "==========================================================" -ForegroundColor Green
     }
 
@@ -134,36 +116,6 @@ switch ($Action) {
             docker compose --env-file .env -f $DevCompose build
             Write-Host "Dev build complete! Launch with: .\run.ps1 up -Mode dev" -ForegroundColor Green
         }
-    }
-
-    "down" {
-        Write-Host "Stopping OMC application containers ($Mode mode)..." -ForegroundColor Yellow
-        docker compose --env-file .env -f $CurrentCompose down
-        
-        if ($All) {
-            Write-Host "Stopping PostgreSQL database container..." -ForegroundColor Yellow
-            docker compose --env-file .env -f $PostgresCompose down
-            Write-Host "All containers stopped (PostgreSQL volume omc_postgres_data is preserved)." -ForegroundColor Green
-        } else {
-            Write-Host "Application stopped. PostgreSQL container remains running for persistence." -ForegroundColor Gray
-            Write-Host "To stop PostgreSQL as well, use: .\run.ps1 down -All" -ForegroundColor Gray
-        }
-    }
-
-    "restart" {
-        Write-Host "Restarting containers ($Mode mode)..." -ForegroundColor Cyan
-        docker compose --env-file .env -f $CurrentCompose restart
-    }
-
-    "logs" {
-        docker compose --env-file .env -f $CurrentCompose logs -f
-    }
-
-    "ps" {
-        Write-Host "=== PostgreSQL Stack ===" -ForegroundColor Cyan
-        docker compose --env-file .env -f $PostgresCompose ps
-        Write-Host "=== Application Stack ($Mode) ===" -ForegroundColor Cyan
-        docker compose --env-file .env -f $CurrentCompose ps
     }
 
     "seed" {
@@ -200,7 +152,6 @@ switch ($Action) {
         # 1. Build images in release mode
         Write-Host "[1/4] Building all Docker images (PostgreSQL, Redis, Nuitka C, Vite Bundle)..." -ForegroundColor Cyan
         docker build -f docker/postgres.Dockerfile -t omc-postgres:latest .
-        docker build -f docker/redis.Dockerfile -t omc_mgmt_tool-redis:latest .
         
         $npmCmd = Get-Command npm -ErrorAction SilentlyContinue
         if ($npmCmd) {
@@ -229,6 +180,7 @@ switch ($Action) {
         Copy-Item "docker\docker-compose.prod.yml" "$packageDir\docker-compose.prod.yml"
         Copy-Item "docker\docker-compose.postgres.prod.yml" "$packageDir\docker-compose.postgres.prod.yml"
         Copy-Item ".env.example" "$packageDir\.env.example"
+        Copy-Item ".env" "$packageDir\.env"
         Copy-Item "docker\deploy.sh" "$packageDir\deploy.sh"
         Copy-Item "docker\deploy.ps1" "$packageDir\deploy.ps1"
 

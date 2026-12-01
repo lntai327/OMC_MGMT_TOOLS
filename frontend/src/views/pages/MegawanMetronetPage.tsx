@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
+import { Textarea } from '../components/common/Textarea';
 import { Modal } from '../components/common/Modal';
 import { Pagination } from '../components/common/Pagination';
 import { MegawanRecord } from '../../models/megawan.types';
@@ -398,15 +399,15 @@ export const MegawanMetronetPage: React.FC<MegawanPageProps> = ({
         <form onSubmit={handleFormSubmit} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <Input label="Tên thuê bao" value={formData.ten_th_bao || ''}
+              <Textarea label="Tên thuê bao" value={formData.ten_th_bao || ''} minRows={1} maxRows={4}
                 onChange={(e) => setFormData({ ...formData, ten_th_bao: e.target.value })} />
             </div>
             <div className="sm:col-span-2">
-              <Input label="Địa chỉ lắp đặt" value={formData.dia_chi || ''}
+              <Textarea label="Địa chỉ lắp đặt" value={formData.dia_chi || ''} minRows={1} maxRows={4}
                 onChange={(e) => setFormData({ ...formData, dia_chi: e.target.value })} />
             </div>
             <div className="sm:col-span-2">
-              <Input label="Điểm cuối" value={formData.diem_cuoi || ''}
+              <Textarea label="Điểm cuối" value={formData.diem_cuoi || ''} minRows={1} maxRows={4}
                 onChange={(e) => setFormData({ ...formData, diem_cuoi: e.target.value })} />
             </div>
 
@@ -464,7 +465,7 @@ export const MegawanMetronetPage: React.FC<MegawanPageProps> = ({
             </div>
 
             <div className="sm:col-span-2">
-              <Input label="Ghi chú" value={formData.ghi_chu || ''}
+              <Textarea label="Ghi chú" value={formData.ghi_chu || ''} minRows={1} maxRows={4}
                 onChange={(e) => setFormData({ ...formData, ghi_chu: e.target.value })} />
             </div>
 
@@ -499,11 +500,10 @@ export const MegawanMetronetPage: React.FC<MegawanPageProps> = ({
               <button
                 type="button"
                 onClick={() => setImportType('megawan_metronet')}
-                className={`p-3.5 rounded-xl border-2 text-left transition-all ${
-                  importType === 'megawan_metronet'
+                className={`p-3.5 rounded-xl border-2 text-left transition-all ${importType === 'megawan_metronet'
                     ? 'border-brand-600 bg-brand-50/60 text-brand-900 shadow-sm'
                     : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white'
-                }`}
+                  }`}
               >
                 <div className="font-bold text-sm flex items-center justify-between">
                   <span>Megawan-Metronet</span>
@@ -517,11 +517,10 @@ export const MegawanMetronetPage: React.FC<MegawanPageProps> = ({
               <button
                 type="button"
                 onClick={() => setImportType('thbi_access')}
-                className={`p-3.5 rounded-xl border-2 text-left transition-all ${
-                  importType === 'thbi_access'
+                className={`p-3.5 rounded-xl border-2 text-left transition-all ${importType === 'thbi_access'
                     ? 'border-brand-600 bg-brand-50/60 text-brand-900 shadow-sm'
                     : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white'
-                }`}
+                  }`}
               >
                 <div className="font-bold text-sm flex items-center justify-between">
                   <span>Thiết bị OLT</span>
@@ -561,7 +560,7 @@ export const MegawanMetronetPage: React.FC<MegawanPageProps> = ({
         </form>
       </Modal>
 
-      {/* 6. MODAL XEM CHI TIẾT BẢN GHI (KHI DOUBLE CLICK VÀO DÒNG DỮ LIỆU) */}
+      {/* 6. MODAL XEM CHI TIẾT BẢN GHI */}
       <Modal
         isOpen={isDetailModalOpen && !!detailRecord}
         onClose={() => {
@@ -588,26 +587,32 @@ export const MegawanMetronetPage: React.FC<MegawanPageProps> = ({
               />
 
               <div className="sm:col-span-2">
-                <Input
+                <Textarea
                   label="Tên thuê bao"
                   value={detailRecord.ten_th_bao || '—'}
                   readOnly
+                  minRows={1}
+                  maxRows={4}
                   className="bg-slate-50 text-slate-800 cursor-default"
                 />
               </div>
               <div className="sm:col-span-2">
-                <Input
+                <Textarea
                   label="Địa chỉ lắp đặt"
                   value={detailRecord.dia_chi || '—'}
                   readOnly
+                  minRows={1}
+                  maxRows={4}
                   className="bg-slate-50 text-slate-800 cursor-default"
                 />
               </div>
               <div className="sm:col-span-2">
-                <Input
+                <Textarea
                   label="Điểm cuối"
                   value={detailRecord.diem_cuoi || '—'}
                   readOnly
+                  minRows={1}
+                  maxRows={4}
                   className="bg-slate-50 text-slate-800 cursor-default"
                 />
               </div>
@@ -697,7 +702,7 @@ export const MegawanMetronetPage: React.FC<MegawanPageProps> = ({
 
               <div className="sm:col-span-2">
                 <Input
-                  label="Cap ODF"
+                  label="Cáp ODF"
                   value={detailRecord.cap_odf || '—'}
                   readOnly
                   className="bg-slate-50 text-slate-800 cursor-default"
@@ -714,10 +719,12 @@ export const MegawanMetronetPage: React.FC<MegawanPageProps> = ({
               </div>
 
               <div className="sm:col-span-2">
-                <Input
+                <Textarea
                   label="Ghi chú"
                   value={detailRecord.ghi_chu || '—'}
                   readOnly
+                  minRows={1}
+                  maxRows={4}
                   className="bg-slate-50 text-slate-800 cursor-default"
                 />
               </div>

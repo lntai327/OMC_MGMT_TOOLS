@@ -14,7 +14,7 @@ from fastapi import (
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
-from app.core.database import get_db
+from app.core.database import get_db, get_sys_db
 from app.core.dependencies import get_current_user, require_roles
 from app.models.user import UserMd
 from app.schemas.common import MessageResponse, PaginatedResponse, PaginationParams
@@ -117,7 +117,7 @@ async def delete_megawan_record(
 async def import_megawan_excel(
     file: UploadFile = File(...),
     file_type: str = Query(SC.K_EXCEL_MEGAWAN, description="Excel: Megawan-Metronet hoặc Thiết bị OLT"),
-    session: AsyncSession = Depends(get_db),
+    session: AsyncSession = Depends(get_sys_db),
     current_user: UserMd = Depends(require_roles(["admin", "operator"])),
 ):
     """Async Job endpoint accepting Excel upload and queuing Celery worker."""
@@ -152,7 +152,7 @@ async def import_megawan_excel(
 @router.post("/export", response_model=JobCreateResponse, status_code=status.HTTP_202_ACCEPTED)
 async def export_megawan_excel(
     filters: MegawanFilterParams,
-    session: AsyncSession = Depends(get_db),
+    session: AsyncSession = Depends(get_sys_db),
     current_user: UserMd = Depends(get_current_user),
 ):
     """Async Job endpoint accepting filter criteria and queuing Celery export worker."""
